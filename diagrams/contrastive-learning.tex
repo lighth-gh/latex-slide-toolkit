@@ -1,0 +1,60 @@
+% =============================================================================
+%  diagrams/contrastive-learning.tex  --  SimCLR-style contrastive learning
+%  After Chen et al. (2020), "A Simple Framework for Contrastive Learning of
+%  Visual Representations", Fig. 2 (redrawn) + an embedding-space sketch.
+%  Size ~13.4 x 5.4 cm.  Steps: 1 views  2 shared encoder  3 objective
+% =============================================================================
+\begin{tikzpicture}[
+  img/.style={tk, fill=#1!18!tkBg, draw=#1!70!tkBg, minimum width=0.95cm, minimum height=0.95cm, inner sep=0pt, font=\large},
+  stage/.style={tk, font=\scriptsize, minimum width=1.25cm, minimum height=0.62cm},
+]
+  % --------------------------------------------------------- two views ----
+  \begin{scope}[reveal=1]
+    \node[img=tkInput] (x) at (0,2.5) {\faIcon{cat}};
+    \node[note, below=1pt of x] {$x$};
+    \node[img=tkInput, rotate=8] (xi) at (2.0,4.05) {\faIcon{cat}};
+    \node[img=tkInput, opacity=0.9] (xj) at (2.0,0.95) {\reflectbox{\faIcon{cat}}};
+    \draw[flow] (x) -- node[note, sloped, above] {$t \sim \mathcal{T}$} (xi);
+    \draw[flow] (x) -- node[note, sloped, below] {$t' \sim \mathcal{T}$} (xj);
+    \node[note, anchor=north, align=center] at (0,1.55) {$\mathcal{T}$: crop, colour,\\blur, flip};
+  \end{scope}
+
+  % ---------------------------------------------- shared encoder + head ----
+  \begin{scope}[reveal=2]
+    \node[encoder, stage] (fi) at (3.85,4.05) {$f(\cdot)$};
+    \node[encoder, stage] (fj) at (3.85,0.95) {$f(\cdot)$};
+    \node[process, stage] (gi) at (5.6,4.05) {$g(\cdot)$};
+    \node[process, stage] (gj) at (5.6,0.95) {$g(\cdot)$};
+    \draw[bidir, dashed, tkEncoder] (fi) -- node[note, fill=tkBg, text=tkEncoder] {shared\\weights} (fj);
+    \foreach \a/\b in {xi/fi, fi/gi, xj/fj, fj/gj} \draw[flow] (\a) -- (\b);
+    \node[note, above=1pt of fi] {encoder};
+    \node[note, above=1pt of gi] {projection};
+    \node[math label] (zi) at (6.85,4.05) {$z_i$};
+    \node[math label] (zj) at (6.85,0.95) {$z_j$};
+    \draw[flow] (gi) -- (zi); \draw[flow] (gj) -- (zj);
+  \end{scope}
+
+  % ------------------------------------------------------ objective ----
+  \begin{scope}[reveal=3]
+    \draw[bidir, tkSuccess, line width=1pt] (zi) -- node[note, fill=tkBg, text=tkSuccess, align=center] {maximise\\agreement} (zj);
+    % embedding-space sketch (unit circle)
+    \begin{scope}[shift={(10.4,2.5)}]
+      \draw[tkBorder, line width=0.6pt] (0,0) circle (1.75);
+      \foreach \a in {205, 250, 300, 120, 160}
+        \fill[tkBaseline] (\a:1.75) circle (0.085);
+      \fill[tkSuccess] (28:1.75) circle (0.11);
+      \fill[tkSuccess] (52:1.75) circle (0.11);
+      \draw[tkSuccess, line width=0.9pt, ->] (28:1.95) arc[start angle=28, end angle=46, radius=1.95];
+      \draw[tkSuccess, line width=0.9pt, ->] (52:2.07) arc[start angle=52, end angle=34, radius=2.07];
+      % negatives move away from the positive pair along the sphere
+      \foreach \a in {120, 160}
+        \draw[tkError!80!tkBg, line width=0.7pt, ->] (\a:1.97) arc[start angle=\a, end angle=\a+16, radius=1.97];
+      \foreach \a in {300, 250}
+        \draw[tkError!80!tkBg, line width=0.7pt, ->] (\a:1.97) arc[start angle=\a, end angle=\a-16, radius=1.97];
+      \node[note, text=tkSuccess, anchor=east] at (40:1.5) {positive pair};
+      \node[note] at (0,-0.15) {negatives\\pushed apart};
+    \end{scope}
+    \node[math label, anchor=north] at (10.4,0.45)
+      {$\ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(z_i,z_j)/\tau)}{\sum_{k\neq i}\exp(\mathrm{sim}(z_i,z_k)/\tau)}$};
+  \end{scope}
+\end{tikzpicture}

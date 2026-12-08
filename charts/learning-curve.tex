@@ -1,0 +1,36 @@
+% =============================================================================
+%  charts/learning-curve.tex  --  training vs. validation loss and accuracy
+%  Data: charts/data/training-log.csv (ILLUSTRATIVE).
+%  Columns: epoch, train_loss, val_loss, train_acc, val_acc
+%  \lcbest = epoch with the lowest validation loss (update for your log).
+% =============================================================================
+\pgfplotstableread[tk csv]{\lcfile}\lctable
+\begin{tikzpicture}
+  \begin{groupplot}[
+    group style={group size=2 by 1, horizontal sep=1.55cm},
+    tk axis, width=6.1cm, height=4.7cm,
+    xlabel={Epoch}, xmin=0, xmax=41, xtick={0,10,20,30,40},
+    legend style={at={(0.97,0.97)}, anchor=north east, fill=tkBg, fill opacity=0.85, text opacity=1},
+  ]
+    \nextgroupplot[ylabel={Cross-entropy loss}, ymin=0, ymax=2.3, title={Loss}, clip=false]
+      \addplot[line train] table[x=epoch, y=train_loss] {\lctable};
+      \addplot[line val]   table[x=epoch, y=val_loss]   {\lctable};
+      \draw[tkMuted, dash pattern=on 1.5pt off 1.5pt, line width=0.6pt] (axis cs:\lcbest,0) -- (axis cs:\lcbest,2.3);
+      \node[note, anchor=east, text=tkMuted] at (axis cs:\lcbest,1.25) {best epoch};
+      \node[note, text=tkError, anchor=south] (of) at (axis cs:34,1.05) {overfitting};
+      \draw[->, tkError, line width=0.8pt] (of.south) -- (axis cs:37,0.64);
+      \legend{train, validation}
+    \nextgroupplot[ylabel={Accuracy (\%)}, ymin=35, ymax=100, title={Accuracy}, clip=false,
+                   legend style={at={(0.97,0.05)}, anchor=south east}]
+      \addplot[line train] table[x=epoch, y=train_acc] {\lctable};
+      \addplot[line val]   table[x=epoch, y=val_acc]   {\lctable};
+      \draw[tkMuted, dash pattern=on 1.5pt off 1.5pt, line width=0.6pt] (axis cs:\lcbest,35) -- (axis cs:\lcbest,100);
+      \addplot[name path=tr, draw=none, forget plot] table[x=epoch, y=train_acc] {\lctable};
+      \addplot[name path=va, draw=none, forget plot] table[x=epoch, y=val_acc] {\lctable};
+      \addplot[tkAccent, opacity=0.10, forget plot] fill between[of=tr and va];
+      \node[note, text=tkMuted, anchor=south west] (gap) at (axis cs:2,35.5) {train/val gap};
+      \draw[->, tkMuted, line width=0.6pt] (gap.north east) to[out=60, in=-90] (axis cs:33,91);
+      \legend{train, validation}
+  \end{groupplot}
+\end{tikzpicture}
+\showchartnote

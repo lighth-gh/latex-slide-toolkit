@@ -1,0 +1,96 @@
+% =============================================================================
+%  core/typography.tex  --  fonts, language, and type scale
+%
+%  Fonts are loaded by *file name* from the TeX distribution (package `fira`),
+%  so the same deck compiles on Windows, Linux, macOS and Overleaf without any
+%  system font installation. Fira Sans/Mono cover full Vietnamese diacritics.
+%  If Fira is missing, Latin Modern (also Vietnamese-capable) is used instead.
+% =============================================================================
+
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+
+\IfFontExistsTF{FiraSans-Regular.otf}{%
+  \setsansfont{FiraSans}[
+    Extension      = .otf,
+    UprightFont    = *-Regular,
+    BoldFont       = *-SemiBold,
+    ItalicFont     = *-Italic,
+    BoldItalicFont = *-SemiBoldItalic,
+    Numbers        = {Lining},
+    FontFace       = {l}{n}{*-Light},
+    FontFace       = {l}{it}{*-LightItalic},
+  ]
+  % Main (roman) family = Fira Sans as well, so \mathrm, \text and operator
+  % names inside math match the slide text.
+  \setmainfont{FiraSans}[
+    Extension = .otf, UprightFont = *-Regular, BoldFont = *-SemiBold,
+    ItalicFont = *-Italic, BoldItalicFont = *-SemiBoldItalic, Numbers = {Lining},
+  ]
+  \setmonofont{FiraMono}[
+    Extension   = .otf,
+    UprightFont = *-Regular,
+    BoldFont    = *-Medium,
+    Scale       = 0.92,
+  ]
+}{%
+  \PackageWarningNoLine{latex-slide-toolkit}{Fira Sans not found; falling back to Latin Modern. Install the TeX package `fira`}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+}
+
+% Light weight for large display text (titles); falls back to regular.
+\providecommand\lightweight{\fontseries{l}\selectfont}
+
+% Math: Fira Math (package `firamath`) matches Fira Sans. unicode-math is loaded
+% after amsmath/amssymb (preamble) and supersedes their symbol fonts. Script
+% letters (\mathcal) come from Latin Modern Math, which Fira Math lacks.
+% Without Fira Math, Beamer's default sans-serif math is used.
+\IfFontExistsTF{FiraMath-Regular.otf}{%
+  \usefonttheme{professionalfonts}
+  \usepackage{unicode-math}
+  \unimathsetup{math-style=TeX, bold-style=TeX}
+  \setmathfont{FiraMath-Regular.otf}
+  \setmathfont{latinmodern-math.otf}[range={cal,bfcal}, Scale=MatchUppercase]
+  % glyphs Fira Math lacks: \top (transpose), \triangleright, \triangleleft
+  \setmathfont{latinmodern-math.otf}[range={"22A4,"25B7,"25C1}, Scale=MatchUppercase]
+}{%
+  \PackageWarningNoLine{latex-slide-toolkit}{Fira Math not found; using Beamer's default math. Install the TeX package `firamath`}
+}
+
+% --- Language -----------------------------------------------------------------
+% babel with .ini locales works natively in XeLaTeX/LuaLaTeX (Unicode input).
+\ifdefstring{\toolkitlang}{vietnamese}{%
+  \usepackage[english]{babel}
+  \babelprovide[import, main]{vietnamese}
+}{%
+  \usepackage[english]{babel}
+  \babelprovide[import]{vietnamese}
+}
+% Inline switch for mixed-language slides: \textvi{...} / \texten{...}
+% csquotes must follow babel; Vietnamese uses English-style curly quotes
+\usepackage[autostyle=true]{csquotes}
+\DeclareQuoteAlias{english}{vietnamese}
+\newcommand\textvi[1]{\foreignlanguage{vietnamese}{#1}}
+\newcommand\texten[1]{\foreignlanguage{english}{#1}}
+
+% --- Type scale (11pt base, 16:9 = 16cm x 9cm canvas) -------------------------
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\large, series=\mdseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{section title}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{footnote}{size=\scriptsize}
+\setbeamerfont{caption}{size=\footnotesize}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+
+% Comfortable list spacing on slides
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.1em}
+\addtobeamertemplate{itemize/enumerate body begin}{}{\setlength{\itemsep}{0.45em}}
+\addtobeamertemplate{itemize/enumerate subbody begin}{}{\setlength{\itemsep}{0.2em}}
+
+\sisetup{detect-all, group-minimum-digits=4, table-number-alignment=center}

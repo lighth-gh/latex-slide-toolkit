@@ -1,0 +1,45 @@
+% =============================================================================
+%  components/equation.tex  --  display equations with annotations
+%
+%  \keyequation{<math>}                      centred, tinted panel
+%  \keyequation[<caption>]{<math>}           with muted caption below
+%  Annotated terms (two compilations, latexmk handles it):
+%    \keyequation{ \eqnode{q}{QK^\top} ... }
+%    \eqnote{q}{below}{tkAttention}{similarity scores}
+%  \eqhl{<math>}      colour a term with the accent
+%  \eqhl[tkEncoder]{<math>}
+% =============================================================================
+
+% Implemented with \colorbox (not tcolorbox): tcolorbox places content inside a
+% TikZ node, which breaks the `remember picture` positions used by \eqnote.
+\NewDocumentCommand\keyequation{o m}{%
+  \par\vspace{6pt}\noindent
+  {\setlength\fboxsep{0pt}\colorbox{tkSurface}{%
+    \begin{minipage}{\linewidth}
+      \vspace{7pt}\centering
+      $\displaystyle #2$\par
+      \IfValueT{#1}{\vspace{0.35em}{\footnotesize\color{tkMuted}#1\par}}%
+      \vspace{7pt}
+    \end{minipage}}}%
+  \par\vspace{6pt}}
+
+\NewDocumentCommand\eqhl{O{tkAccent} m}{{\color{#1}#2}}
+
+% Mark a term: creates a named TikZ node around it (math mode content)
+\newcommand\eqnode[2]{%
+  \tikz[remember picture, baseline=(#1.base)]
+    \node[inner sep=1.5pt, rounded corners=2pt] (#1) {$\displaystyle #2$};}
+
+% \eqnote{<node>}{above|below}{<colour>}{<text>}   draws tint + label + leader
+\newcommand\eqnote[4]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[#3, opacity=0.13, rounded corners=2pt] (#1.south west) rectangle (#1.north east);
+    \draw[#3, line width=0.9pt] ([xshift=1pt]#1.south west) -- ([xshift=-1pt]#1.south east);
+    \ifstrequal{#2}{above}{%
+      \node[anchor=south, font=\scriptsize, text=#3!85!tkFg, align=center, yshift=0.42cm] (#1-note) at (#1.north) {#4};
+      \draw[#3, line width=0.6pt] (#1.north) -- (#1-note.south);
+    }{%
+      \node[anchor=north, font=\scriptsize, text=#3!85!tkFg, align=center, yshift=-0.42cm] (#1-note) at (#1.south) {#4};
+      \draw[#3, line width=0.6pt] (#1.south) -- (#1-note.north);
+    }
+  \end{tikzpicture}}

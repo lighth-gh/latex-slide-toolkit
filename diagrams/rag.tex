@@ -1,0 +1,49 @@
+% =============================================================================
+%  diagrams/rag.tex  --  Retrieval-Augmented Generation (two lanes)
+%  After Lewis et al. (2020), "Retrieval-Augmented Generation for
+%  Knowledge-Intensive NLP Tasks". Redrawn, simplified.
+%  Size ~13.6 x 5.4 cm.  Steps: 1 offline indexing  2 query encoding
+%                               3 retrieval  4 augmented generation
+% =============================================================================
+\begin{tikzpicture}[
+  stage/.style={minimum width=2.05cm, minimum height=0.95cm, font=\scriptsize, inner sep=2pt},
+  lane/.style={font=\scriptsize\bfseries, text=tkMuted, anchor=west},
+]
+  % ------------------------------------------------- offline: indexing ----
+  \begin{scope}[reveal=1]
+    \node[lane] at (-1.15,4.75) {\faIcon{database}~~OFFLINE \,·\, INDEXING};
+    \node[input, stage]  (docs)  at (0,3.85) {\faIcon{file-alt}\\[1pt]Documents};
+    \node[process, stage] (chunk) at (2.75,3.85) {\faIcon{cut}\\[1pt]Chunking};
+    \node[embedding, stage] (emb1) at (5.5,3.85) {\faIcon{project-diagram}\\[1pt]Embedding\\model};
+    \node[database, minimum width=1.6cm, minimum height=1.25cm] (vdb) at (8.6,3.75) {Vector\\index};
+    \draw[flow] (docs) -- (chunk);
+    \draw[flow] (chunk) -- (emb1);
+    \draw[flow] (emb1) -- node[note, above] {vectors} (vdb);
+  \end{scope}
+
+  % -------------------------------------------------- online: querying ----
+  \begin{scope}[reveal=2]
+    \node[lane] at (-1.15,2.05) {\faIcon{bolt}~~ONLINE \,·\, QUERY};
+    \node[input, stage] (q) at (0,1.05) {\faIcon{user}\\[1pt]User query};
+    \node[embedding, stage] (emb2) at (2.75,1.05) {\faIcon{project-diagram}\\[1pt]Query\\encoder};
+    \draw[flow] (q) -- (emb2);
+  \end{scope}
+  \begin{scope}[reveal=3]
+    \node[box=tkData, stage, focus=3] (ret) at (5.5,1.05) {\faIcon{search}\\[1pt]Retrieve\\top-$k$};
+    \draw[flow] (emb2) -- (ret);
+    \draw[flow color=tkData] (vdb.south) |- node[note, pos=0.3, right] {nearest\\neighbours} ([yshift=0.18cm]ret.east);
+  \end{scope}
+  \begin{scope}[reveal=4]
+    \node[process, stage, minimum width=2.15cm] (prompt) at (8.6,1.05) {\faIcon{align-left}\\[1pt]Prompt =\\query + context};
+    \node[module=tkPrimary, stage, minimum width=1.6cm, focus=4] (llm) at (11.2,1.05) {\faIcon{brain}\\[1pt]LLM};
+    \node[output, stage, minimum width=1.6cm] (ans) at (11.2,3.75) {\faIcon{comment-dots}\\[1pt]Grounded\\answer};
+    \draw[flow] ([yshift=-0.18cm]ret.east) -- ([yshift=-0.18cm]prompt.west);
+    \draw[flow] (prompt) -- (llm);
+    \draw[flow] (llm) -- (ans);
+    \draw[flow dashed] (q.south) -- ++(0,-0.38) -| node[note, pos=0.25, below] {original question} (prompt.south);
+    \node[note, anchor=south] at ([yshift=1pt]ans.north) {+ citations};
+  \end{scope}
+
+  % lane separator
+  \draw[tkBorder, line width=0.5pt, dash pattern=on 1pt off 2pt] (-1.15,2.45) -- (12.4,2.45);
+\end{tikzpicture}

@@ -1,0 +1,126 @@
+% =============================================================================
+%  Template: course / research project report, ~14 slides, 10-15 min
+%  .\scripts\new-presentation.ps1 -Name nlp-project -Template project-report
+%  Report only results you measured; keep seeds, splits and configs in the repo.
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{uit-blue}
+\providecommand\toolkitlang{english}
+\input{\toolkitroot core/preamble.tex}
+\addbibresource{references.bib}
+
+\title{Project Title}
+\subtitle{Course code \textperiodcentered{} Team name}
+\author{Member A \and Member B \and Member C}
+\institute{University of Information Technology, VNU-HCM}
+\date{\today}
+\titlebadge{Project report}
+
+\begin{document}
+\maketitle
+\outlineframe
+
+\section{Problem}
+
+\begin{frame}{Goal and scope}
+  \twocol{%
+    \begin{questionbox}[Goal]
+      \todo{What the system should do, for whom}
+    \end{questionbox}
+  }{%
+    \begin{checklist}
+      \yes{\todo{in scope}}
+      \yes{\todo{in scope}}
+      \no{\todo{explicitly out of scope}}
+    \end{checklist}
+  }
+\end{frame}
+
+\begin{frame}{Data}
+  \twocol[0.55]{%
+    \begin{resulttable}{l r r r}
+      \toprule
+      Split & {\#samples} & {\#classes} & {Avg.\ length} \\
+      \midrule
+      Train & -- & -- & -- \\
+      Validation & -- & -- & -- \\
+      Test & -- & -- & -- \\
+      \bottomrule
+    \end{resulttable}
+    \tablenote{\todo{source, licence, collection date}}
+  }{%
+    \placeholderfigure[3.6cm]{Example samples or class distribution}
+  }
+\end{frame}
+
+\section{System}
+
+\begin{frame}{Architecture}
+  \diagram{pipeline}
+  \vfill
+  \todo{Edit stages in a local copy of diagrams/pipeline.tex}
+\end{frame}
+
+\begin{frame}{Training and inference}
+  \diagram[0.95]{training-pipeline}
+\end{frame}
+
+\section{Results}
+
+\begin{frame}{Main results}
+  \begin{resulttable}{l c c c}
+    \toprule
+    Model & Accuracy & Macro-F1 & Latency (ms) \\
+    \midrule
+    \todo{Baseline} & -- & -- & -- \\
+    \proposedrow
+    \todo{Our system} & -- & -- & -- \\
+    \bottomrule
+  \end{resulttable}
+  \tablenote{\todo{test split, mean $\pm$ std over N seeds}}
+\end{frame}
+
+\begin{frame}{Learning curves}
+  % Export your logger to CSV with columns epoch,train_loss,val_loss,train_acc,val_acc
+  % then:  \renewcommand\lcfile{data/training-log.csv}  \renewcommand\chartnote{Source: our runs}
+  \placeholderfigure{\textbackslash chart\{learning-curve\} with your own CSV}
+\end{frame}
+
+\begin{frame}{Error analysis}
+  \twocol{%
+    \placeholderfigure[3.8cm]{\textbackslash chart\{confusion-matrix\} with your CSV}
+  }{%
+    \begin{itemize}
+      \item \todo{most frequent confusion and why}
+      \item \todo{failure example}
+    \end{itemize}
+  }
+\end{frame}
+
+\section{Wrap-up}
+
+\begin{frame}{Limitations and next steps}
+  \twocol{%
+    \begin{limitations}
+      \item \todo{limitation}
+    \end{limitations}
+  }{%
+    \begin{futurework}
+      \item \todo{next step}
+    \end{futurework}
+  }
+\end{frame}
+
+\begin{frame}{Conclusion}
+  \takeaway{\todo{one-sentence result}}
+  \keypoint{1}{\todo{contribution}}{\todo{evidence}}
+  \keypoint{2}{\todo{contribution}}{\todo{evidence}}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+\qaframe
+\end{document}

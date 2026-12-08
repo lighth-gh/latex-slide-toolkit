@@ -1,0 +1,34 @@
+% =============================================================================
+%  components/algorithm.tex  --  pseudocode panels (algorithmicx / algpseudocode)
+%
+%  \begin{algobox}{Training loop}
+%    \begin{algorithmic}[1]
+%      \Require dataset $\mathcal{D}$
+%      \For{each batch $B$} \State ... \EndFor
+%    \end{algorithmic}
+%  \end{algobox}
+%  Floats are avoided in Beamer; algobox is a non-floating titled panel.
+% =============================================================================
+
+\algrenewcommand\algorithmiccomment[1]{\hfill{\color{tkMuted}\(\triangleright\)~#1}}
+\algrenewcommand\alglinenumber[1]{{\scriptsize\color{tkMuted}#1}}
+\algrenewcommand\algorithmicrequire{\textbf{\color{tkPrimary}Input:}}
+\algrenewcommand\algorithmicensure{\textbf{\color{tkPrimary}Output:}}
+\algrenewcommand\algorithmicfor{\textbf{\color{tkPrimary}for}}
+\algrenewcommand\algorithmicwhile{\textbf{\color{tkPrimary}while}}
+\algrenewcommand\algorithmicif{\textbf{\color{tkPrimary}if}}
+\algrenewcommand\algorithmicelse{\textbf{\color{tkPrimary}else}}
+\algrenewcommand\algorithmicthen{\textbf{\color{tkPrimary}then}}
+\algrenewcommand\algorithmicdo{\textbf{\color{tkPrimary}do}}
+\algrenewcommand\algorithmicreturn{\textbf{\color{tkPrimary}return}}
+\algrenewcommand\algorithmicfunction{\textbf{\color{tkPrimary}function}}
+\algrenewcommand\algorithmicprocedure{\textbf{\color{tkPrimary}procedure}}
+
+\NewDocumentEnvironment{algobox}{m O{\linewidth}}{%
+  \begin{tcolorbox}[enhanced, width=#2, colback=tkSurface, colframe=tkBorder, coltext=tkFg,
+      boxrule=0.5pt, arc=4pt, left=8pt, right=8pt, top=4pt, bottom=4pt,
+      fontupper=\footnotesize,
+      title={\faIcon{code}~~#1}, fonttitle=\footnotesize\bfseries,
+      colbacktitle=tkSurface, coltitle=tkPrimary, titlerule=0.5pt,
+      toptitle=2pt, bottomtitle=2pt]
+}{\end{tcolorbox}}

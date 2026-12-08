@@ -1,0 +1,51 @@
+% =============================================================================
+%  themes/uit-blue.tex  --  "UIT Academic Blue"
+%  Navy structure, warm orange accent. Light background. Default scheme.
+%  Every theme MUST define exactly the semantic colours below (see
+%  docs/design-guide.md). Components never use raw hex values.
+% =============================================================================
+\def\toolkitthemename{UIT Academic Blue}
+\toolkitdarkfalse
+\def\toolkitframetitlestyle{bar}   % bar | plain
+
+% --- Structure ----------------------------------------------------------------
+\definecolor{tkPrimary}     {HTML}{0B3D7E}
+\definecolor{tkSecondary}   {HTML}{2E78D2}
+\definecolor{tkAccent}      {HTML}{E8772E}
+\definecolor{tkBg}          {HTML}{FFFFFF}
+\definecolor{tkFg}          {HTML}{1A2433}
+\definecolor{tkMuted}       {HTML}{66758A}
+\definecolor{tkSurface}     {HTML}{F2F5FA}
+\definecolor{tkBorder}      {HTML}{D3DCE8}
+\colorlet{tkFrameTitleBg}{tkPrimary}
+\colorlet{tkFrameTitleFg}{white}
+\colorlet{tkStandoutBg}{tkPrimary}
+\colorlet{tkStandoutFg}{white}
+
+% --- Diagram semantics --------------------------------------------------------
+\definecolor{tkInput}       {HTML}{3B82C4}
+\definecolor{tkOutput}      {HTML}{2A9D6F}
+\definecolor{tkEncoder}     {HTML}{3F63C9}
+\definecolor{tkDecoder}     {HTML}{8E5BC9}
+\definecolor{tkAttention}   {HTML}{D35D8B}
+\definecolor{tkEmbedding}   {HTML}{1797AE}
+\definecolor{tkData}        {HTML}{C08A1E}
+\definecolor{tkTrainable}   {HTML}{E8772E}
+\definecolor{tkFrozen}      {HTML}{7F9BBF}
+
+% --- Status -------------------------------------------------------------------
+\definecolor{tkSuccess}     {HTML}{2E9E5B}
+\definecolor{tkWarning}     {HTML}{D99A1E}
+\definecolor{tkError}       {HTML}{D64545}
+
+% --- Results ------------------------------------------------------------------
+\definecolor{tkBaseline}    {HTML}{9AA5B4}
+\definecolor{tkBaselineAlt} {HTML}{C5CDD8}
+\colorlet{tkProposed}{tkAccent}
+
+% --- Categorical series (charts with several non-ranked series) --------------
+\definecolor{tkCatA}{HTML}{0B3D7E}
+\definecolor{tkCatB}{HTML}{2E78D2}
+\definecolor{tkCatC}{HTML}{8CB8EB}
+\definecolor{tkCatD}{HTML}{E8772E}
+\definecolor{tkCatE}{HTML}{2A9D6F}

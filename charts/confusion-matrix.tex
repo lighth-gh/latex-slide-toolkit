@@ -1,0 +1,29 @@
+% =============================================================================
+%  charts/confusion-matrix.tex  --  row-normalised confusion matrix
+%  Data: charts/data/confusion-matrix.csv (ILLUSTRATIVE), long format:
+%  row (true class index), col (predicted index), value (0..1).
+%  Set class names with \cmclasses (comma list, same order as indices).
+% =============================================================================
+\begin{tikzpicture}
+  \begin{axis}[
+    tk axis no grid, width=5.6cm, height=5.6cm, scale only axis=false,
+    axis equal image, axis line style={draw=none}, tick style={draw=none},
+    enlargelimits=false,
+    colormap name=tk sequential, point meta min=0, point meta max=1,
+    colorbar, colorbar style={width=0.18cm, ytick={0,0.5,1}, yticklabel style={font=\scriptsize, text=tkMuted},
+                              axis line style={draw=none}, tick style={draw=none}},
+    xtick={0,...,3}, ytick={0,...,3},
+    xticklabels/.expanded={\cmclasses}, yticklabels/.expanded={\cmclasses},
+    x tick label style={rotate=35, anchor=north east, font=\scriptsize, text=tkFg},
+    y tick label style={font=\scriptsize, text=tkFg},
+    y dir=reverse,
+    xlabel={Predicted}, ylabel={True},
+    nodes near coords={\ifdim\pgfplotspointmetatransformed pt>500pt\color{tkOnColor}\else\color{tkFg}\fi
+      \pgfmathprintnumber[fixed, precision=2]{\pgfplotspointmeta}},
+    every node near coord/.append style={font=\scriptsize, anchor=center},
+  ]
+    \addplot[matrix plot*, mesh/cols=\cmn, point meta=explicit]
+      table[tk csv, x=col, y=row, meta=value] {\cmfile};
+  \end{axis}
+\end{tikzpicture}
+\showchartnote

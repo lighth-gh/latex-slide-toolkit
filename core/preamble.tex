@@ -1,0 +1,71 @@
+% =============================================================================
+%  latex-slide-toolkit :: core/preamble.tex
+%  Single entry point. A deck sets three macros and inputs this file:
+%
+%    \documentclass[aspectratio=169,11pt]{beamer}
+%    \providecommand\toolkitroot{../../}      % path from the deck to the repo root
+%    \providecommand\toolkittheme{uit-blue}   % uit-blue | moloch-classic | ai-purple | dark-research
+%    \providecommand\toolkitlang{english}     % english | vietnamese
+%    \input{\toolkitroot core/preamble.tex}
+%
+%  Load order matters: packages -> typography -> theme (colors) -> styles
+%  -> commands -> components. Do not reorder without testing every theme.
+% =============================================================================
+
+\providecommand\toolkitroot{}
+\providecommand\toolkittheme{uit-blue}
+\providecommand\toolkitlang{english}
+\newcommand\toolkitinput[1]{\input{\toolkitroot#1}}
+
+% --- Engine guard -------------------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \errmessage{latex-slide-toolkit: compile with XeLaTeX or LuaLaTeX (fontspec is required). Use latexmk or scripts/build.ps1}
+\fi
+
+% --- Core packages ------------------------------------------------------------
+\usepackage{etoolbox}
+\usepackage{xparse}
+\usepackage{amsmath,amssymb}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{fontawesome5}
+
+\usetikzlibrary{
+  arrows.meta, positioning, calc, fit, backgrounds, shapes.geometric,
+  shapes.misc, shapes.multipart, shapes.symbols, shapes.arrows, decorations.pathreplacing, shadows.blur,
+  matrix, chains, quotes, 3d, patterns, overlay-beamer-styles
+}
+\usepgfplotslibrary{groupplots, fillbetween, polar, colormaps, statistics}
+
+\graphicspath{{\toolkitroot assets/images/}{\toolkitroot assets/logos/}{./figures/}{./}}
+
+% --- Toolkit layers -----------------------------------------------------------
+\toolkitinput{core/typography.tex}
+\toolkitinput{core/theme.tex}
+\toolkitinput{core/tikz-styles.tex}
+\toolkitinput{core/pgfplots-styles.tex}
+\toolkitinput{core/commands.tex}
+
+% --- Component library (macros/environments only; nothing is typeset here) ---
+\toolkitinput{components/title-page.tex}
+\toolkitinput{components/section-page.tex}
+\toolkitinput{components/definition.tex}
+\toolkitinput{components/comparison.tex}
+\toolkitinput{components/takeaway.tex}
+\toolkitinput{components/equation.tex}
+\toolkitinput{components/algorithm.tex}
+\toolkitinput{components/result-table.tex}

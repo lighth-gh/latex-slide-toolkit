@@ -1,0 +1,26 @@
+% =============================================================================
+%  charts/grouped-bar.tex  --  model comparison across metrics
+%  Data: charts/data/model-comparison.csv  (ILLUSTRATIVE; replace with yours)
+%  Columns: metric, baselineA, baselineB, proposed
+%  Override before \chart{grouped-bar} (defaults in core/pgfplots-styles.tex):
+%    \renewcommand\gbfile{data/my-results.csv}  \renewcommand\gbnameP{Ours}
+% =============================================================================
+\pgfplotstableread[tk csv]{\gbfile}\gbtable
+\begin{tikzpicture}
+  \begin{axis}[
+    tk axis, tk bars=8.5pt, legend above,
+    width=12.6cm, height=5.0cm,
+    ymin=60, ymax=95, ytick={60,70,80,90},
+    ylabel={Score (\%)},
+    xtick=data, xticklabels from table={\gbtable}{metric},
+    enlarge x limits=0.12,
+    bar values=1, every node near coord/.append style={font=\tiny, text=tkMuted, rotate=90, anchor=west},
+  ]
+    \addplot[baseline alt] table[x expr=\coordindex, y=baselineA] {\gbtable};
+    \addplot[baseline]     table[x expr=\coordindex, y=baselineB] {\gbtable};
+    \addplot[proposed, every node near coord/.append style={text=tkProposed, font=\tiny\bfseries}]
+                           table[x expr=\coordindex, y=proposed]  {\gbtable};
+    \legend{\gbnameA, \gbnameB, \gbnameP}
+  \end{axis}
+\end{tikzpicture}
+\showchartnote

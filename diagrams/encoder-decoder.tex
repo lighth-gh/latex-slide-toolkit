@@ -1,0 +1,43 @@
+% =============================================================================
+%  diagrams/encoder-decoder.tex  --  generic sequence-to-sequence model
+%  Example task: English -> Vietnamese translation (tokens are illustrative).
+%  Size ~13.0 x 4.9 cm.  Steps: 1 encode  2 context vector  3 decode (autoregressive)
+% =============================================================================
+\begin{tikzpicture}
+  % ------------------------------------------------------------ inputs ----
+  \begin{scope}[reveal=1]
+    \foreach \w [count=\i] in {I, love, NLP, <eos>}
+      \node[token=tkInput, minimum width=1.05cm] (x\i) at (0,2.85-\i*0.62) {\w};
+    \node[note, anchor=south] at ([yshift=2pt]x1.north) {source $x_{1:n}$};
+    \filldraw[fill=tkEncoder!16!tkBg, draw=tkEncoder, line width=0.8pt, rounded corners=3pt]
+      (1.25,-0.45) -- (1.25,2.85) -- (3.85,1.85) -- (3.85,0.55) -- cycle;
+    \node[font=\small\bfseries, text=tkEncoder!80!tkFg] at (2.45,1.2) {Encoder};
+    \node[note] at (2.45,0.7) {compress};
+    \foreach \i in {1,...,4} \draw[flow] (x\i.east) -- (1.25,{2.85-\i*0.62});
+  \end{scope}
+
+  % ----------------------------------------------------------- context ----
+  \begin{scope}[reveal=2]
+    \tkvector[tkEmbedding]{z}{4.75,1.2}{6}[0.26cm]
+    \draw[flow] (3.85,1.2) -- (z.west);
+    \node[math label, anchor=north] at ([yshift=-2pt]z.south) {$\mathbf{c}$};
+    \node[note, anchor=south] at ([yshift=2pt]z.north) {context};
+  \end{scope}
+
+  % ----------------------------------------------------------- decoder ----
+  \begin{scope}[reveal=3]
+    \filldraw[fill=tkDecoder!16!tkBg, draw=tkDecoder, line width=0.8pt, rounded corners=3pt]
+      (5.65,0.55) -- (5.65,1.85) -- (8.25,2.85) -- (8.25,-0.45) -- cycle;
+    \node[font=\small\bfseries, text=tkDecoder!80!tkFg] at (7.05,1.2) {Decoder};
+    \node[note] at (7.05,0.7) {generate};
+    \draw[flow] (z.east) -- (5.65,1.2);
+    \foreach \w [count=\i] in {Tôi, yêu, NLP, <eos>}
+      \node[token=tkOutput, minimum width=1.05cm] (y\i) at (9.5,2.85-\i*0.62) {\w};
+    \foreach \i in {1,...,4} \draw[flow] (8.25,{2.85-\i*0.62}) -- (y\i.west);
+    \node[note, anchor=south] at ([yshift=2pt]y1.north) {target $y_{1:m}$};
+    % autoregressive feedback
+    \draw[feedback] (y4.south) |- node[pos=0.75, note, below, text=tkAccent] {previous token $y_{t-1}$ fed back} (7.05,-0.8) -- (7.05,0.0);
+    \node[math label, anchor=west, align=left] at (10.35,1.2)
+      {$p(y_t \mid y_{<t}, \mathbf{c})$};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,46 @@
+% =============================================================================
+%  diagrams/multi-agent.tex  --  multi-agent debate
+%  Protocol after Du et al. (2024), "Improving Factuality and Reasoning in
+%  Language Models through Multiagent Debate". Redrawn, simplified:
+%  every agent answers, reads the others' answers, revises for R rounds,
+%  then the final answers are aggregated (e.g. majority vote).
+%  Size ~13.0 x 5.6 cm.  Steps: 1 question  2 independent answers
+%                               3 debate rounds  4 aggregation
+% =============================================================================
+\begin{tikzpicture}[
+  ans/.style={tk, font=\scriptsize, fill=#1!10!tkBg, draw=#1!55!tkBg, minimum width=1.7cm, minimum height=0.5cm, inner sep=2pt},
+]
+  \begin{scope}[reveal=1]
+    \node[input, minimum width=1.9cm, minimum height=1.05cm, font=\scriptsize] (q) at (0,2.6)
+      {\faIcon{question}\\[1pt]Question};
+  \end{scope}
+
+  \begin{scope}[reveal=2]
+    \foreach \n/\c/\y in {A/tkCatA/4.55, B/tkCatB/2.6, C/tkCatD/0.65}{
+      \node[agent=\c] (\n) at (3.4,\y) {\n};
+      \node[ans=\c, anchor=west] (\n-ans) at ([xshift=0.35cm]\n.east) {answer $a_{\n}^{(r)}$};
+      \draw[flow] (q.east) -- (\n.west);
+      \draw[link, line width=0.6pt] (\n) -- (\n-ans);}
+  \end{scope}
+
+  \begin{scope}[reveal=3]
+    \draw[bidir, tkAccent, line width=0.9pt] ([yshift=-0.12cm]A-ans.east) to[bend left=50] ([yshift=0.12cm]B-ans.east);
+    \draw[bidir, tkAccent, line width=0.9pt] ([yshift=-0.12cm]B-ans.east) to[bend left=50] ([yshift=0.12cm]C-ans.east);
+    \draw[bidir, tkAccent, line width=0.9pt] (A-ans.east) to[bend left=55] (C-ans.east);
+    \node[note, text=tkAccent, align=left, anchor=west] (deb) at (7.2,2.6) {read others,\\critique,\\revise};
+    \begin{scope}[background]
+      \node[group=tkAccent, fit=(A)(C)(A-ans)(C-ans)(deb), inner xsep=0.25cm, inner ysep=0.35cm] (arena) {};
+    \end{scope}
+    \node[group label=tkAccent, anchor=south west] at ([xshift=5pt]arena.north west) {\faIcon{sync-alt}~debate for $R$ rounds};
+  \end{scope}
+
+  \begin{scope}[reveal=4]
+    \node[module=tkPrimary, minimum width=1.9cm, minimum height=1.05cm, font=\scriptsize\bfseries] (agg) at (10.0,2.6)
+      {\faIcon{balance-scale}\\[1pt]Aggregate};
+    \node[note, anchor=north] at (agg.south) {majority vote};
+    \node[output, minimum width=1.5cm, minimum height=1.05cm, font=\scriptsize] (fin) at (11.9,2.6)
+      {\faIcon{check-circle}\\[1pt]Answer};
+    \draw[flow] (arena.east |- agg) -- (agg);
+    \draw[flow] (agg) -- (fin);
+  \end{scope}
+\end{tikzpicture}

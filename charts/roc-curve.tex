@@ -1,0 +1,27 @@
+% =============================================================================
+%  charts/roc-curve.tex  --  ROC curves with AUC in the legend
+%  The curves are analytic shapes TPR = FPR^a (AUC = 1/(1+a)) used purely for
+%  illustration. For real results plot your (fpr, tpr) CSV:
+%    \addplot[line proposed] table[tk csv, x=fpr, y=tpr] {\chartdata{roc-ours.csv}};
+% =============================================================================
+\begin{tikzpicture}
+  \begin{axis}[
+    tk axis, width=6.2cm, height=5.4cm,
+    xmin=0, xmax=1, ymin=0, ymax=1.02,
+    xtick={0,0.25,0.5,0.75,1}, ytick={0,0.25,0.5,0.75,1},
+    xmajorgrids=true,
+    xlabel={False positive rate}, ylabel={True positive rate},
+    legend inside,
+    every axis plot/.append style={samples=120, domain=0:1, smooth},
+  ]
+    \addplot[line chance] {x};
+    \addlegendentry{chance (0.50)}
+    \addplot[line baseline, color=tkBaselineAlt] {x^0.55};
+    \addlegendentry{Baseline A (0.65)}
+    \addplot[line baseline] {x^0.33};
+    \addlegendentry{Baseline B (0.75)}
+    \addplot[line proposed] {x^0.12};
+    \addlegendentry{Proposed (0.89)}
+  \end{axis}
+\end{tikzpicture}
+\showchartnote

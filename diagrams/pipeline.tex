@@ -1,0 +1,25 @@
+% =============================================================================
+%  diagrams/pipeline.tex  --  linear system / ML project pipeline (chevrons)
+%  Edit the \stages list: <colour>/<icon>/<title>/{<subtitle>}.
+%  Size ~13.6 x 3.0 cm.  Each stage n appears at step n when progressive.
+% =============================================================================
+\begin{tikzpicture}[
+  chev/.style={signal, signal to=east, signal from=west, signal pointer angle=130,
+               fill=#1!16!tkBg, draw=#1!75!tkBg, line width=0.7pt,
+               minimum width=2.75cm, minimum height=1.2cm, inner sep=1pt,
+               font=\scriptsize, text=tkFg, align=center},
+  first/.style={signal from=nowhere},
+  maybe first/.code={\ifnum\n=1 \pgfkeysalso{first}\fi},
+]
+  \def\stages{%
+    tkInput/database/Data/{collect \& label},
+    tkEmbedding/broom/Pre-process/{clean, split, tokenise},
+    tkTrainable/cogs/Model/{train \& tune},
+    tkSecondary/chart-line/Evaluate/{metrics, ablations},
+    tkOutput/rocket/Deploy/{serve \& monitor}}
+  \foreach \c/\i/\t/\s [count=\n] in \stages {
+    \node[chev=\c, reveal=\n, maybe first] (s\n) at ({(\n-1)*2.7},0)
+      {{\color{\c}\normalsize\faIcon{\i}}\\[2pt]\textbf{\t}};
+    \node[note, anchor=north, text width=2.4cm, reveal=\n] at ([yshift=-3pt]s\n.south) {\s};
+  }
+\end{tikzpicture}

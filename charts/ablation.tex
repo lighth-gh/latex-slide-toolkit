@@ -1,0 +1,25 @@
+% =============================================================================
+%  charts/ablation.tex  --  component ablation with deltas
+%  Inline coordinates (ILLUSTRATIVE). Full model = proposed colour; each
+%  ablated variant is neutral and annotated with its change vs. the full model
+%  (computed automatically from \abfull). Edit \abfull and the coordinate list.
+% =============================================================================
+\begin{tikzpicture}
+  \begin{axis}[
+    tk axis, tk hbars=10pt,
+    width=10.0cm, height=4.9cm,
+    xmin=70, xmax=86, xlabel={F1 (\%)},
+    ytick={0,1,2,3,4},
+    yticklabels={{w/o retrieval}, {w/o re-ranker}, {w/o chain-of-thought}, {w/o data augmentation}, {\textbf{Full model}}},
+  ]
+    \addplot[baseline, bar shift=0pt,
+             point meta={x-\abfull}, nodes near coords={\pgfmathprintnumber[fixed, precision=1, showpos]{\pgfplotspointmeta}},
+             every node near coord/.append style={font=\scriptsize, text=tkError, anchor=west}]
+      coordinates {(74.6,0) (79.4,1) (80.8,2) (82.2,3)};
+    \addplot[proposed, bar shift=0pt,
+             nodes near coords, every node near coord/.append style={font=\scriptsize\bfseries, text=tkProposed, anchor=west}]
+      coordinates {(\abfull,4)};
+    \draw[tkProposed, dash pattern=on 2pt off 1.5pt, line width=0.6pt] (axis cs:\abfull,-0.6) -- (axis cs:\abfull,4.6);
+  \end{axis}
+\end{tikzpicture}
+\showchartnote

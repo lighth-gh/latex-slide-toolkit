@@ -1,0 +1,64 @@
+% =============================================================================
+%  components/title-page.tex  --  modern title slide
+%
+%  Uses the standard Beamer metadata, so \maketitle just works:
+%    \title{...} \subtitle{...} \author{...} \institute{...} \date{...}
+%    \titlegraphic{\includegraphics[height=0.9cm]{uit-logo}}   % optional
+%    \titlebadge{Paper Review}                                   % optional eyebrow
+%  The right-hand motif is an abstract token/attention lattice drawn in the
+%  theme's colours. Disable it with \titlemotiffalse.
+% =============================================================================
+
+\makeatletter
+\newif\iftitlemotif \titlemotiftrue
+\newcommand\toolkit@titlebadge{}
+\newcommand\titlebadge[1]{\renewcommand\toolkit@titlebadge{#1}}
+
+\newcommand\toolkit@titlemotif{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \begin{scope}[shift={([xshift=-4.1cm, yshift=0.15cm]current page.east)}]
+      % lattice of tokens
+      \foreach \x in {0,...,4}{%
+        \foreach \y in {-2,...,2}{%
+          \pgfmathsetmacro\op{0.18+0.16*mod(\x*7+\y*3+11,5)/4}%
+          \fill[tkPrimary, opacity=\op] (0.72*\x,0.72*\y) circle (0.075);
+        }}
+      % a few attention links, strongest in accent
+      \foreach \a/\b/\c/\d/\w in {0/1/2/2/0.35, 0/1/3/-1/0.25, 1/-1/3/-1/0.3, 2/2/4/0/0.35, 3/-1/4/0/0.3, 1/0/2/2/0.25}{%
+        \draw[tkPrimary, opacity=\w, line width=0.8pt] (0.72*\a,0.72*\b) -- (0.72*\c,0.72*\d);}
+      \draw[tkAccent, line width=1.3pt] (0.72*0,0.72*1) -- (0.72*2,0.72*0) -- (0.72*4,0.72*0);
+      \foreach \p in {(0,0.72), (1.44,0), (2.88,0)}{\fill[tkAccent] \p circle (0.12);}
+      \fill[tkBg] (2.88,0) circle (0.06);
+    \end{scope}
+  \end{tikzpicture}}
+
+\setbeamertemplate{title page}{%
+  \iftitlemotif\toolkit@titlemotif\fi
+  \vbox to 0.96\textheight{%
+    \vfill
+    \begin{minipage}{0.66\textwidth}
+      \raggedright
+      \ifx\toolkit@titlebadge\@empty\else
+        {\scriptsize\bfseries\color{tkAccent}\MakeUppercase{\toolkit@titlebadge}}\par\vspace{0.55em}
+      \fi
+      {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+      \ifx\insertsubtitle\@empty\else
+        \vspace{0.45em}{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+      \fi
+      \vspace{0.8em}
+      {\color{tkAccent}\rule{2.2cm}{1.6pt}}\par
+      \vspace{0.8em}
+      {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}
+      \ifx\insertinstitute\@empty\else
+        \vspace{0.25em}{\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}
+      \fi
+      \ifx\insertdate\@empty\else
+        \vspace{0.25em}{\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}
+      \fi
+    \end{minipage}
+    \vfill
+    \ifx\inserttitlegraphic\@empty\else{\inserttitlegraphic\par}\fi
+    \vspace{0.2em}
+  }%
+}
+\makeatother

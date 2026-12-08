@@ -1,0 +1,58 @@
+% =============================================================================
+%  diagrams/agent-memory.tex  --  memory architecture of a language agent
+%  Taxonomy after Sumers et al. (2024), "Cognitive Architectures for Language
+%  Agents" (CoALA): working memory + episodic / semantic / procedural stores.
+%  Size ~13.0 x 6.0 cm.  Steps: 1 agent + working memory  2 long-term stores
+%                               3 read path  4 write / reflection path
+% =============================================================================
+\begin{tikzpicture}[
+  slot/.style={token=#1, minimum width=1.5cm, font=\scriptsize},
+  store/.style={database=#1, minimum width=2.0cm, minimum height=1.05cm, font=\scriptsize\bfseries},
+]
+  % ------------------------------------------------------ working memory ----
+  \begin{scope}[reveal=1]
+    \node[filled=tkPrimary, minimum width=2.3cm, minimum height=0.8cm] (llm) at (5.75,5.1) {\faIcon{brain}~~LLM agent};
+    \node[slot=tkMuted]     (s1) at (2.9,3.45) {system};
+    \node[slot=tkData]      (s2) at (4.55,3.45) {retrieved};
+    \node[slot=tkSecondary] (s3) at (6.2,3.45) {history};
+    \node[slot=tkInput]     (s4) at (7.85,3.45) {user turn};
+    \node[slot=tkOutput, minimum width=1.2cm] (s5) at (9.35,3.45) {scratch};
+    \begin{scope}[background]
+      \node[panel, fit=(s1)(s5), inner xsep=8pt, inner ysep=9pt, yshift=4pt] (wm) {};
+    \end{scope}
+    \node[font=\scriptsize\bfseries, text=tkFg, anchor=north west, inner sep=1pt] at ([xshift=5pt,yshift=-3pt]wm.north west)
+      {\faIcon{microchip}~Working memory \mdseries\muted{(context window)}};
+    \draw[bidir] (llm) -- (llm |- wm.north);
+  \end{scope}
+
+  % --------------------------------------------------- long-term stores ----
+  \begin{scope}[reveal=2]
+    \node[store=tkData]      (epi)  at (2.9,1.0)  {Episodic};
+    \node[store=tkEmbedding] (sem)  at (6.2,1.0)  {Semantic};
+    \node[store=tkSecondary] (proc) at (9.5,1.0)  {Procedural};
+    \node[note, anchor=north] at (epi.south)  {past experiences};
+    \node[note, anchor=north] at (sem.south)  {facts, documents};
+    \node[note, anchor=north] at (proc.south) {skills, code, prompts};
+    \node[note, font=\scriptsize\bfseries, anchor=east] at (1.55,1.0) {LONG-TERM};
+  \end{scope}
+
+  % ---------------------------------------------------------- read path ----
+  \begin{scope}[reveal=3]
+    \foreach \s in {epi, sem, proc}{
+      \path ([xshift=-0.3cm]\s.north) coordinate (r-\s);
+      \draw[flow color=tkOutput] (r-\s) -- (r-\s |- wm.south);}
+    \node[note, text=tkOutput!80!tkFg, anchor=east] at ([yshift=0.5cm]r-epi) {retrieve};
+  \end{scope}
+
+  % ----------------------------------------------------- write / reflect ----
+  \begin{scope}[reveal=4]
+    \foreach \s in {epi, sem, proc}{
+      \path ([xshift=0.3cm]\s.north) coordinate (w-\s);
+      \draw[flow color=tkAccent, dash pattern=on 3pt off 2pt] (w-\s |- wm.south) -- (w-\s);}
+    \node[note, text=tkAccent, anchor=west] at ([yshift=0.5cm]w-proc) {store};
+    \node[box=tkAccent, font=\scriptsize, minimum width=2.0cm] (refl) at (10.4,5.1) {\faIcon{sync-alt}~Reflection};
+    \draw[feedback] (llm.east) -- (refl.west);
+    \draw[feedback] (refl.east) -| ([xshift=0.45cm]proc.east) -- (proc.east);
+    \node[note, text=tkAccent, anchor=west, align=left] at (11.75,3.4) {consolidate\\insights};
+  \end{scope}
+\end{tikzpicture}

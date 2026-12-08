@@ -1,0 +1,57 @@
+% =============================================================================
+%  diagrams/ai-agent.tex  --  LLM-based autonomous agent
+%  Component view after L. Weng (2023), "LLM Powered Autonomous Agents"
+%  (lilianweng.github.io) and the ReAct loop of Yao et al. (2023). Redrawn.
+%  Size ~13.2 x 5.8 cm.  Steps: 1 core  2 planning  3 memory  4 tools/env loop
+% =============================================================================
+\begin{tikzpicture}[
+  sub/.style={tk, font=\scriptsize, inner sep=2.5pt, minimum height=0.5cm, minimum width=2.0cm},
+]
+  % ------------------------------------------------------------- core ----
+  \begin{scope}[reveal=1]
+    \node[input, minimum width=1.9cm, minimum height=1.0cm, font=\scriptsize] (user) at (0,2.6)
+      {\faIcon{user}\\[1pt]Task / goal};
+    \node[filled=tkPrimary, minimum width=2.4cm, minimum height=1.25cm, font=\small\bfseries] (core) at (4.4,2.6)
+      {\faIcon{brain}\\[1pt]LLM core};
+    \draw[flow] (user) -- (core);
+  \end{scope}
+
+  % --------------------------------------------------------- planning ----
+  \begin{scope}[reveal=2]
+    \node[group label=tkSecondary] (plab) at (4.4,5.55) {\faIcon{sitemap}~Planning};
+    \node[box=tkSecondary, sub] (p1) at (3.25,4.9) {Task decomposition};
+    \node[box=tkSecondary, sub] (p2) at (5.55,4.9) {Self-reflection};
+    \begin{scope}[background]
+      \node[group=tkSecondary, fit=(plab)(p1)(p2), inner sep=5pt] (pg) {};
+    \end{scope}
+    \draw[bidir] (core) -- (pg);
+  \end{scope}
+
+  % ----------------------------------------------------------- memory ----
+  \begin{scope}[reveal=3]
+    \node[memory, sub] (m1) at (3.25,0.3) {Short-term (context)};
+    \node[database=tkData, minimum width=1.4cm, minimum height=0.75cm, font=\scriptsize] (m2) at (5.75,0.3) {Long-term};
+    \node[group label=tkData] (mlab) at (4.4,-0.55) {\faIcon{memory}~Memory};
+    \begin{scope}[background]
+      \node[group=tkData, fit=(mlab)(m1)(m2), inner sep=5pt] (mg) {};
+    \end{scope}
+    \draw[bidir] (core) -- node[note, right, pos=0.45] {read / write} (mg);
+  \end{scope}
+
+  % ------------------------------------------------ tools & environment ----
+  \begin{scope}[reveal=4]
+    \node[group label=tkAccent] (tlab) at (8.75,4.6) {\faIcon{tools}~Tools};
+    \node[box=tkAccent, sub, minimum width=1.85cm] (t1) at (8.75,3.95) {\faIcon{search}~Web search};
+    \node[box=tkAccent, sub, minimum width=1.85cm] (t2) at (8.75,3.3) {\faIcon{code}~Code exec.};
+    \node[box=tkAccent, sub, minimum width=1.85cm] (t3) at (8.75,2.65) {\faIcon{plug}~APIs};
+    \begin{scope}[background]
+      \node[group=tkAccent, fit=(tlab)(t1)(t3), inner sep=5pt] (tg) {};
+    \end{scope}
+    \node[output, minimum width=1.9cm, minimum height=1.0cm, font=\scriptsize] (env) at (11.75,3.3)
+      {\faIcon{globe}\\[1pt]Environment};
+    \coordinate (act) at ([yshift=0.15cm]core.east);
+    \draw[flow] (act) -- node[note, above] {action} (act -| tg.west);
+    \draw[flow] (tg.east |- env) -- (env.west);
+    \draw[feedback] (env.south) |- node[note, pos=0.7, below, text=tkAccent] {observation} ([yshift=0.12cm]core.south east);
+  \end{scope}
+\end{tikzpicture}

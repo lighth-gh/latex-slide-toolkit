@@ -1,0 +1,148 @@
+% =============================================================================
+%  examples/vietnamese-demo/main.tex  --  bài trình bày tiếng Việt
+%  Chủ đề: Sinh văn bản tăng cường truy xuất (RAG). Giao diện: Dark Research.
+%  Minh hoạ: \toolkitlang{vietnamese}, sơ đồ TikZ tự vẽ với nhãn tiếng Việt.
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{dark-research}
+\providecommand\toolkitlang{vietnamese}
+\input{\toolkitroot core/preamble.tex}
+
+\title{Sinh văn bản tăng cường truy xuất (RAG)}
+\subtitle{Giúp mô hình ngôn ngữ lớn trả lời dựa trên tài liệu}
+\author{Sinh viên ngành Trí tuệ Nhân tạo}
+\institute{Trường Đại học Công nghệ Thông tin, ĐHQG-HCM}
+\date{Bản trình bày mẫu của latex-slide-toolkit}
+\titlebadge{Seminar}
+
+\begin{document}
+\maketitle
+\outlineframe
+
+\section{Động lực}
+
+\begin{frame}{Vì sao cần RAG?}
+  \twocol[0.55]{%
+    \begin{itemize}
+      \item Mô hình ngôn ngữ lớn (LLM) chỉ biết dữ liệu \hl{tới thời điểm huấn luyện}
+      \item Có thể ``bịa'' thông tin khi thiếu kiến thức (\emph{hallucination})
+      \item Huấn luyện lại tốn kém mỗi khi tài liệu thay đổi
+    \end{itemize}
+  }{%
+    \begin{questionbox}[Câu hỏi nghiên cứu]
+      Làm sao để LLM trả lời đúng theo kho tài liệu riêng mà \emph{không} cần huấn luyện lại?
+    \end{questionbox}
+  }
+\end{frame}
+
+\begin{frame}{Định nghĩa}
+  \begin{definitionbox}[Sinh văn bản tăng cường truy xuất]
+    Kết hợp một \term{bộ truy xuất} (tìm đoạn văn liên quan trong kho tài liệu) với một
+    \term{bộ sinh} (mô hình ngôn ngữ) để câu trả lời dựa trên ngữ cảnh vừa tìm được.
+  \end{definitionbox}
+  \begin{notebox}[Trực giác]
+    Giống như làm bài thi \emph{được mở tài liệu}: tra cứu trước, rồi mới viết câu trả lời.
+  \end{notebox}
+  \slidecite{lewis2020rag}
+\end{frame}
+
+\section{Phương pháp}
+
+\begin{frame}{Quy trình RAG}
+  \centering
+  \begin{tikzpicture}[st/.style={minimum width=2.2cm, minimum height=1.0cm, font=\scriptsize}]
+    \node[input, st, reveal=1]       (q)   at (0,2.2)   {\faIcon{user}\\[1pt]Câu hỏi};
+    \node[embedding, st, reveal=1]   (e)   at (2.9,2.2) {\faIcon{project-diagram}\\[1pt]Mã hoá\\thành vector};
+    \node[database, minimum width=1.7cm, minimum height=1.25cm, reveal=2] (db) at (5.8,0.3) {Kho\\vector};
+    \node[memory, st, reveal=2]      (r)   at (5.8,2.2) {\faIcon{search}\\[1pt]Truy xuất\\top-$k$};
+    \node[process, st, reveal=3]     (p)   at (8.7,2.2) {\faIcon{align-left}\\[1pt]Ghép câu hỏi\\+ ngữ cảnh};
+    \node[module=tkPrimary, st, minimum width=1.7cm, reveal=3] (llm) at (11.3,2.2) {\faIcon{brain}\\[1pt]LLM};
+    \node[output, st, reveal=4]      (a)   at (11.3,0.3) {\faIcon{comment-dots}\\[1pt]Câu trả lời\\có trích dẫn};
+    \draw[flow, reveal=1] (q) -- (e);
+    \draw[flow, reveal=2] (e) -- (r);
+    \draw[flow color=tkData, reveal=2] (db) -- node[note, right] {đoạn văn gần nhất} (r);
+    \draw[flow, reveal=3] (r) -- (p);
+    \draw[flow, reveal=3] (p) -- (llm);
+    \draw[flow, reveal=4] (llm) -- (a);
+  \end{tikzpicture}
+  \vfill
+  {\small\muted{Sơ đồ vẽ trực tiếp trong slide bằng các style của bộ công cụ: \code{input}, \code{embedding}, \code{database}, \code{flow}\ldots}}
+\end{frame}
+
+\begin{frame}{Truy xuất bằng độ tương đồng cosin}
+  \keyequation[Chọn $k$ đoạn văn $d$ có điểm cao nhất với câu hỏi $q$]{
+    \mathrm{score}(q, d) = \frac{E_q(q)^{\top} E_d(d)}{\lVert E_q(q)\rVert\,\lVert E_d(d)\rVert}
+  }
+  \twocol{%
+    \keypoint{1}{Chia nhỏ tài liệu}{Mỗi đoạn 200--500 token, có chồng lấn.}
+    \keypoint{2}{Mã hoá}{Dùng cùng một mô hình embedding cho câu hỏi và đoạn văn.}
+  }{%
+    \keypoint{3}{Tìm kiếm}{Chỉ mục ANN (ví dụ HNSW) để tìm nhanh.}
+    \keypoint{4}{Sinh}{LLM trả lời, trích dẫn đoạn văn đã dùng.}
+  }
+\end{frame}
+
+\begin{frame}{Thuật toán}
+  \twocol[0.6]{%
+    \begin{algobox}{Trả lời câu hỏi với RAG}
+      \begin{algorithmic}[1]
+        \Require câu hỏi $q$, kho vector $\mathcal{I}$, số đoạn $k$
+        \State $\mathbf{v} \gets E_q(q)$ \Comment{mã hoá câu hỏi}
+        \State $D \gets \textsc{TopK}(\mathcal{I}, \mathbf{v}, k)$ \Comment{truy xuất}
+        \State $p \gets \textsc{Prompt}(q, D)$
+        \State $y \gets \textsc{LLM}(p)$
+        \State \Return $y$, $D$ \Comment{kèm nguồn}
+      \end{algorithmic}
+    \end{algobox}
+  }{%
+    \begin{warningbox}[Lưu ý]
+      Truy xuất sai thì câu trả lời cũng sai: cần đánh giá riêng bộ truy xuất.
+    \end{warningbox}
+  }
+\end{frame}
+
+\section{Đánh giá}
+
+\begin{frame}{So sánh: LLM thuần và LLM + RAG}
+  \compare{LLM thuần}{%
+    \begin{checklist}
+      \no{Kiến thức cố định theo dữ liệu huấn luyện}
+      \no{Khó kiểm chứng nguồn}
+      \yes{Đơn giản, độ trễ thấp}
+    \end{checklist}
+  }{LLM + RAG}{%
+    \begin{checklist}
+      \yes{Cập nhật kiến thức bằng cách thêm tài liệu}
+      \yes{Trả lời kèm trích dẫn}
+      \maybe{Thêm độ trễ và chi phí truy xuất}
+    \end{checklist}
+  }
+\end{frame}
+
+\begin{frame}{Kết quả minh hoạ}
+  \renewcommand\gbnameA{LLM thuần}
+  \renewcommand\gbnameB{BM25 + LLM}
+  \renewcommand\gbnameP{RAG (dense)}
+  \renewcommand\chartnote{\faIcon{info-circle}~Dữ liệu minh hoạ, không phải kết quả thực nghiệm}
+  \chart{grouped-bar}
+\end{frame}
+
+\section{Kết luận}
+
+\begin{frame}{Kết luận}
+  \keypoint{1}{Tách kiến thức khỏi tham số}{Cập nhật tài liệu thay vì huấn luyện lại mô hình.}
+  \keypoint{2}{Câu trả lời có căn cứ}{Trích dẫn giúp người dùng kiểm chứng.}
+  \keypoint{3}{Chất lượng truy xuất là then chốt}{Cần đánh giá cả bộ truy xuất lẫn bộ sinh.}
+  \vfill
+  \takeaway{RAG = tra cứu đúng tài liệu + sinh câu trả lời dựa trên tài liệu đó.}
+\end{frame}
+
+\begin{frame}{Tài liệu tham khảo}
+  \nocite{lewis2020rag,vaswani2017attention}
+  \printbibliography[heading=none]
+\end{frame}
+
+\qaframe
+\thanksframe{latex-slide-toolkit \textperiodcentered{} Moloch + TikZ + PGFPlots}
+\end{document}

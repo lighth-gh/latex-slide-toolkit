@@ -1,0 +1,18 @@
+Initial Win CP for (console input, console output, system): (CP437, CP437, CP1252)
+I changed them all to CP1252
+Rc files read (in order):
+  ../../.latexmkrc
+Latexmk: Run number 1 of rule 'xelatex'
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex)
+ restricted \write18 enabled.
+entering extended mode
+
+SyncTeX written on build/main.synctex.gz.
+Latexmk: Getting log file 'build/main.log'
+Latexmk: Using biber to make bibliography file(s).
+Sources for biber
+  ../../references/bibliography.bib
+  build/main.bcf
+Latexmk: Run number 1 of rule 'xdvipdfmx'
+
+Reverting Windows console CPs to (in,out) = (437,437)

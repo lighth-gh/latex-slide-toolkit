@@ -1,0 +1,32 @@
+% =============================================================================
+%  components/result-table.tex  --  booktabs result tables
+%
+%  \begin{resulttable}{l S S S}          (siunitx S columns align decimals)
+%    \toprule  Method & {Acc.} & {F1} \\ \midrule
+%    Baseline        & 81.2 & 79.0 \\
+%    \proposedrow
+%    Ours            & \best{84.9} & \best{82.3} \\
+%    \bottomrule
+%  \end{resulttable}
+%  \best{x}      bold accent (best in column)     \second{x}  underlined
+%  \gain{+1.2}   small green delta                 \loss{-0.4} small red delta
+%  \tablenote{...}  muted footnote under the table (sources, metrics, seeds)
+% =============================================================================
+
+\newcommand\best[1]{\textcolor{tkProposed}{\bfseries #1}}
+\newcommand\second[1]{\underline{#1}}
+\newcommand\gain[1]{\textsuperscript{\textcolor{tkSuccess}{\scriptsize #1}}}
+\newcommand\loss[1]{\textsuperscript{\textcolor{tkError}{\scriptsize #1}}}
+\newcommand\proposedrow{\rowcolor{tkProposed!10!tkBg}}
+\newcommand\grouprow[2]{\multicolumn{#1}{l}{\scriptsize\bfseries\color{tkMuted}\MakeUppercase{#2}}\\}
+\newcommand\tablenote[1]{\par\vspace{0.3em}{\scriptsize\color{tkMuted}#1\par}}
+
+\NewDocumentEnvironment{resulttable}{O{\footnotesize} m}{%
+  \begingroup\centering#1%
+  \renewcommand\arraystretch{1.18}%
+  \setlength\tabcolsep{7pt}%
+  \arrayrulecolor{tkFg!55!tkBg}%
+  \setlength\aboverulesep{0.3ex}\setlength\belowrulesep{0.45ex}%
+  \begin{tabular}{#2}%
+}{%
+  \end{tabular}\par\endgroup}

@@ -1,0 +1,60 @@
+% =============================================================================
+%  components/takeaway.tex  --  findings, conclusions, limitations, Q&A
+%
+%  \takeaway{One sentence the audience must remember.}
+%  \keypoint{1}{Title}{Short explanation}        numbered finding row
+%  \bigstat{87.4\%}{caption}                      large number + caption
+%      (only for numbers that come from a cited source or your own experiments)
+%  \begin{limitations} \item ... \end{limitations}
+%  \begin{futurework}  \item ... \end{futurework}
+%  \qaframe[optional subtitle]                    standout Q&A slide
+%  \thanksframe{contact line}                     closing slide
+% =============================================================================
+
+\newcommand\takeaway[1]{%
+  \begin{tcolorbox}[enhanced, colback=tkAccent!9!tkBg, colframe=tkAccent, coltext=tkFg,
+      boxrule=0pt, leftrule=3pt, arc=2pt, sharp corners=west,
+      left=10pt, right=10pt, top=7pt, bottom=7pt, fontupper=\normalsize, halign=left]
+    {\color{tkAccent}\faIcon{lightbulb}}\hspace{0.6em}#1
+  \end{tcolorbox}}
+
+\newcommand\keypoint[3]{%
+  \par\noindent
+  \begin{minipage}[t]{1.9em}\stepnum{#1}\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-1.9em\relax}
+    \raggedright{\bfseries #2}\par\vspace{0.1em}{\small\color{tkMuted}#3\par}
+  \end{minipage}\par\vspace{0.7em}}
+
+\newcommand\bigstat[2]{%
+  \par{\centering
+    {\fontsize{26}{28}\selectfont\bfseries\color{tkProposed}#1\par}
+    \vspace{0.3em}{\footnotesize\color{tkMuted}#2\par}}\par}
+
+\newenvironment{limitations}{%
+  \begin{itemize}\setlength\itemsep{0.5em}%
+  \setbeamertemplate{itemize item}{\textcolor{tkWarning}{\small\faIcon{exclamation-circle}}}}
+  {\end{itemize}}
+\newenvironment{futurework}{%
+  \begin{itemize}\setlength\itemsep{0.5em}%
+  \setbeamertemplate{itemize item}{\textcolor{tkSecondary}{\small\faIcon{arrow-right}}}}
+  {\end{itemize}}
+
+\newcommand\toolkitqaname{Questions \& Discussion}
+\ifdefstring{\toolkitlang}{vietnamese}{\renewcommand\toolkitqaname{Hỏi \& Đáp}}{}
+\NewDocumentCommand\qaframe{o}{%
+  \begin{frame}[standout]
+    \centering
+    {\Huge\faIcon[regular]{comments}\par}
+    \vspace{0.6em}
+    \toolkitqaname\par
+    \IfValueT{#1}{\vspace{0.4em}{\normalsize\mdseries #1\par}}
+  \end{frame}}
+
+\newcommand\thanksframe[1]{%
+  \begin{frame}[plain]
+    \vfill\centering
+    {\Large\bfseries\color{tkFg}\ifdefstring{\toolkitlang}{vietnamese}{Cảm ơn!}{Thank you!}\par}
+    \vspace{0.6em}{\color{tkAccent}\rule{1.6cm}{1.4pt}}\par\vspace{0.6em}
+    {\small\color{tkMuted}#1\par}
+    \vfill
+  \end{frame}}

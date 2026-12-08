@@ -1,0 +1,114 @@
+% =============================================================================
+%  diagrams/transformer.tex  --  Transformer encoder-decoder
+%  After Vaswani et al. (2017), "Attention Is All You Need", Fig. 1 (redrawn).
+%  Size ~13.6 x 6.3 cm.  Progressive steps (\diagram*{transformer}):
+%    1 encoder input   2 encoder layer   3 decoder layer + cross-attention   4 output head
+% =============================================================================
+\begin{tikzpicture}[
+  blk/.style={minimum width=2.3cm, minimum height=0.46cm, inner sep=1.5pt, font=\scriptsize},
+  pe/.style={op, path picture={\draw[tkFg!75!tkBg, line width=0.6pt]
+      ([xshift=-0.13cm]path picture bounding box.center)
+      sin ++(0.065,0.07) cos ++(0.065,-0.07) sin ++(0.065,-0.07) cos ++(0.065,0.07);}},
+]
+  % ------------------------------------------------------------ encoder ----
+  \begin{scope}[reveal=1]
+    \node[note] (e-in) at (0,-0.45) {Inputs};
+    \node[embedding, blk] (e-emb) at (0,0.25) {Input Embedding};
+    \node[sum] (e-add) at (0,0.88) {};
+    \node[pe] (e-pe) at (-0.85,0.88) {};
+    \node[note, anchor=east] at (e-pe.west) {Positional\\encoding};
+    \draw[flow] (e-in) -- (e-emb);
+    \draw[flow] (e-emb) -- (e-add);
+    \draw[flow] (e-pe) -- (e-add);
+  \end{scope}
+  \begin{scope}[reveal=2]
+    \node[attention, blk] (e-mha) at (0,1.72) {Multi-Head Attention};
+    \node[process, blk]   (e-an1) at (0,2.32) {Add \& Norm};
+    \node[encoder, blk]   (e-ffn) at (0,3.02) {Feed Forward};
+    \node[process, blk]   (e-an2) at (0,3.62) {Add \& Norm};
+    \coordinate (e-split) at (0,1.25);
+    \draw[link, line width=0.8pt] (e-add) -- (e-split);
+    \foreach \dx in {-0.6,0,0.6} \draw[flow] (e-split) -| ([xshift=\dx cm]e-mha.south);
+    \draw[flow] (e-mha) -- (e-an1);
+    \draw[flow] (e-an1) -- (e-ffn);
+    \draw[flow] (e-ffn) -- (e-an2);
+    \draw[residual] (e-split) -- (-1.42,1.25) |- (e-an1.west);
+    \coordinate (e-r2) at (0,2.68);
+    \draw[residual] (e-r2) -- (-1.42,2.68) |- (e-an2.west);
+    \begin{scope}[background]
+      \node[group=tkEncoder, fit=(e-mha)(e-an2)(e-split), inner xsep=0.42cm, inner ysep=0.16cm,
+            xshift=-0.1cm] (e-grp) {};
+    \end{scope}
+    \node[group label=tkEncoder, anchor=east] at (e-grp.west) {$N\times$};
+    \node[group label=tkEncoder, anchor=south west] at ([xshift=4pt]e-grp.north west) {Encoder};
+  \end{scope}
+
+  % ------------------------------------------------------------ decoder ----
+  \begin{scope}[xshift=4.1cm, reveal=3]
+    \node[note] (d-in) at (0,-0.45) {Outputs (shifted right)};
+    \node[embedding, blk] (d-emb) at (0,0.25) {Output Embedding};
+    \node[sum] (d-add) at (0,0.88) {};
+    \node[pe] (d-pe) at (0.85,0.88) {};
+    \node[note, anchor=west] at (d-pe.east) {Positional\\encoding};
+    \draw[flow] (d-in) -- (d-emb);
+    \draw[flow] (d-emb) -- (d-add);
+    \draw[flow] (d-pe) -- (d-add);
+    \node[attention, blk] (d-mmha) at (0,1.72) {Masked Multi-Head Attn.};
+    \node[process, blk]   (d-an1)  at (0,2.32) {Add \& Norm};
+    \node[attention, blk] (d-cross) at (0,3.12) {Cross-Attention};
+    \node[process, blk]   (d-an2)  at (0,3.72) {Add \& Norm};
+    \node[decoder, blk]   (d-ffn)  at (0,4.32) {Feed Forward};
+    \node[process, blk]   (d-an3)  at (0,4.92) {Add \& Norm};
+    \coordinate (d-split) at (0,1.25);
+    \draw[link, line width=0.8pt] (d-add) -- (d-split);
+    \foreach \dx in {-0.6,0,0.6} \draw[flow] (d-split) -| ([xshift=\dx cm]d-mmha.south);
+    \draw[flow] (d-mmha) -- (d-an1);
+    \draw[flow] (d-an1) -- (d-cross);
+    \draw[flow] (d-cross) -- (d-an2);
+    \draw[flow] (d-an2) -- (d-ffn);
+    \draw[flow] (d-ffn) -- (d-an3);
+    \draw[residual] (d-split) -- (1.42,1.25) |- (d-an1.east);
+    \draw[residual] (0,2.68) -- (1.42,2.68) |- (d-an2.east);
+    \draw[residual] (0,4.02) -- (1.42,4.02) |- (d-an3.east);
+    \begin{scope}[background]
+      \node[group=tkDecoder, fit=(d-mmha)(d-an3)(d-split), inner xsep=0.42cm, inner ysep=0.16cm,
+            xshift=0.1cm] (d-grp) {};
+    \end{scope}
+    \node[group label=tkDecoder, anchor=west] at (d-grp.east) {$N\times$};
+    \node[group label=tkDecoder, anchor=south east] at ([xshift=-4pt]d-grp.north east) {Decoder};
+    % encoder memory -> cross-attention (K, V)
+    \draw[flow color=tkEncoder] (e-an2.north) -- (0-4.1,4.15) -- (-2.05,4.15) -- (-2.05,2.72)
+        -- (-0.55,2.72) -- ([xshift=-0.55cm]d-cross.south);
+    \draw[flow color=tkEncoder] (-0.95,2.72) -- ([xshift=-0.95cm]d-cross.south);
+    \node[note, text=tkEncoder, anchor=south] at (-3.1,4.15) {encoder memory};
+    \node[note, anchor=north] at (-1.55,2.72) {$K, V$};
+    \node[note, anchor=west] at (0.05,2.72) {$Q$};
+  \end{scope}
+
+  % -------------------------------------------------------- output head ----
+  \begin{scope}[reveal=4]
+    \node[process, minimum width=1.3cm, minimum height=0.46cm, font=\scriptsize] (lin) at (7.45,5.55) {Linear};
+    \node[process, minimum width=1.3cm, minimum height=0.46cm, font=\scriptsize] (smx) at (9.15,5.55) {Softmax};
+    \draw[flow] (d-an3.north) |- (lin.west);
+    \draw[flow] (lin) -- (smx);
+    % output distribution sketch
+    \begin{scope}[shift={(10.25,5.3)}]
+      \foreach \h [count=\i] in {0.12,0.2,0.55,0.08,0.15,0.05}{
+        \ifnum\i=3 \def\barcol{tkOutput}\else\def\barcol{tkOutput!40!tkBg}\fi
+        \fill[\barcol] (0.2*\i-0.2,0) rectangle ++(0.14,\h);}
+      \draw[link] (-0.05,0) -- (1.2,0);
+      \node[note, anchor=north] at (0.55,0) {$p(y_t \mid y_{<t}, x)$};
+    \end{scope}
+    \draw[flow] (smx) -- (10.2,5.55);
+  \end{scope}
+
+  % ------------------------------------------------------------- legend ----
+  \begin{scope}[shift={(6.8,3.35)}, every node/.style={font=\scriptsize, text=tkFg, anchor=west}]
+    \foreach \c/\t [count=\i] in {tkEmbedding/Embedding, tkAttention/Attention,
+        tkEncoder/Encoder FFN, tkDecoder/Decoder FFN, tkMuted/Add \& Norm}{
+      \fill[\c!30!tkBg, draw=\c!75!tkBg] (0,-0.42*\i) rectangle ++(0.32,0.22);
+      \node at (0.42,-0.42*\i+0.11) {\t};}
+    \draw[residual, ->] (2.75,-0.31) -- ++(0.55,0); \node at (3.35,-0.31) {residual};
+    \draw[flow color=tkEncoder] (2.75,-0.73) -- ++(0.55,0); \node at (3.35,-0.73) {memory};
+  \end{scope}
+\end{tikzpicture}

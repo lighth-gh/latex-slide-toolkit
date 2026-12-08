@@ -1,0 +1,226 @@
+% =============================================================================
+%  core/tikz-styles.tex  --  semantic TikZ vocabulary
+%
+%  Rules
+%  * Only semantic colours (tk*) are used. Fills are mixed with tkBg so the
+%    same diagram works on light and dark themes.
+%  * Labels are never smaller than \scriptsize.
+%  * Use these styles instead of ad-hoc colours/line widths in diagrams.
+%  See docs/diagram-gallery.md for a visual index.
+% =============================================================================
+
+% Text colour on saturated fills
+\iftoolkitdark \colorlet{tkOnColor}{tkBg} \else \colorlet{tkOnColor}{white} \fi
+
+% Progressive reveal switch (see \progressive / \diagram* in commands.tex)
+\newif\iftoolkitprogressive
+
+\tikzset{
+  % ---------------------------------------------------------------- base ----
+  tk/.style = {
+    font=\footnotesize, text=tkFg, align=center, inner sep=4pt,
+    rounded corners=3pt, line width=0.7pt, minimum height=0.62cm,
+  },
+  every picture/.append style = {line cap=round, line join=round},
+  % Generic coloured box:  box=<colour>
+  box/.style  = {tk, fill=#1!13!tkBg, draw=#1!70!tkBg},
+  box/.default = tkPrimary,
+  % Stronger box for emphasised modules
+  module/.style = {tk, fill=#1!24!tkBg, draw=#1, font=\footnotesize\bfseries},
+  module/.default = tkPrimary,
+  % Solid fill, inverted text (use sparingly: one per diagram)
+  filled/.style = {tk, fill=#1, draw=#1, text=tkOnColor, font=\footnotesize\bfseries},
+  filled/.default = tkPrimary,
+%
+  % ------------------------------------------------------ semantic nodes ----
+  process/.style   = {tk, fill=tkSurface, draw=tkBorder!80!tkMuted},
+  input/.style     = {box=tkInput},
+  output/.style    = {box=tkOutput},
+  encoder/.style   = {box=tkEncoder},
+  decoder/.style   = {box=tkDecoder},
+  attention/.style = {box=tkAttention},
+  embedding/.style = {box=tkEmbedding},
+  memory/.style    = {box=tkData},
+  trainable/.style = {tk, fill=tkTrainable!20!tkBg, draw=tkTrainable, line width=0.9pt},
+  frozen/.style    = {tk, fill=tkFrozen!16!tkBg, draw=tkFrozen, dashed, dash pattern=on 2.5pt off 1.5pt},
+  success/.style   = {box=tkSuccess},
+  warning/.style   = {box=tkWarning},
+  error/.style     = {box=tkError},
+  muted/.style     = {tk, fill=tkSurface, draw=tkBorder, text=tkMuted},
+  highlighted/.style = {draw=tkAccent, line width=1.5pt, fill=tkAccent!16!tkBg},
+  ghost/.style     = {opacity=0.25, text opacity=0.35},
+%
+  % Wide/narrow presets
+  wide/.style   = {minimum width=#1},
+  wide/.default = 2.4cm,
+  tall/.style   = {minimum height=#1},
+  tall/.default = 1.4cm,
+%
+  % ------------------------------------------------- neural-net elements ----
+  neuron/.style = {circle, draw=#1!75!tkBg, fill=#1!18!tkBg, line width=0.7pt,
+                   minimum size=0.48cm, inner sep=0pt, font=\scriptsize, text=tkFg},
+  neuron/.default = tkPrimary,
+  % Vertical layer slab (text runs bottom-to-top)
+  layer/.style = {tk, fill=#1!20!tkBg, draw=#1!80!tkBg, rotate=90,
+                  minimum width=2.4cm, minimum height=0.62cm, font=\scriptsize\bfseries},
+  layer/.default = tkEncoder,
+  % Token chip
+  token/.style = {tk, font=\scriptsize\ttfamily, fill=#1!12!tkBg, draw=#1!55!tkBg,
+                  minimum height=0.48cm, minimum width=0.62cm, inner sep=2.5pt,
+                  rounded corners=2pt},
+  token/.default = tkInput,
+  % Embedding cell (used by \tkvector)
+  cell/.style = {draw=#1!70!tkBg, fill=#1!35!tkBg, minimum size=0.22cm,
+                 inner sep=0pt, line width=0.4pt, rounded corners=0.6pt},
+  cell/.default = tkEmbedding,
+  % Database / vector store
+  database/.style = {cylinder, shape border rotate=90, aspect=0.22,
+                     draw=#1!80!tkBg, fill=#1!16!tkBg, line width=0.7pt,
+                     minimum width=1.25cm, minimum height=1.0cm,
+                     font=\footnotesize, text=tkFg, align=center, inner sep=2pt},
+  database/.default = tkData,
+  % Circular operators
+  op/.style = {circle, draw=tkFg!75!tkBg, fill=tkBg, line width=0.7pt,
+               minimum size=0.42cm, inner sep=0pt},
+  sum/.style = {op, path picture={
+      \draw[tkFg!75!tkBg, line width=0.7pt]
+        ([xshift=-0.11cm]path picture bounding box.center) -- ([xshift=0.11cm]path picture bounding box.center)
+        ([yshift=-0.11cm]path picture bounding box.center) -- ([yshift=0.11cm]path picture bounding box.center);}},
+  prod/.style = {op, path picture={
+      \draw[tkFg!75!tkBg, line width=0.7pt]
+        ([shift={(-0.08cm,-0.08cm)}]path picture bounding box.center) -- ([shift={(0.08cm,0.08cm)}]path picture bounding box.center)
+        ([shift={(-0.08cm,0.08cm)}]path picture bounding box.center) -- ([shift={(0.08cm,-0.08cm)}]path picture bounding box.center);}},
+  % Agent / actor bubble
+  agent/.style = {circle, draw=#1, fill=#1!14!tkBg, line width=0.9pt,
+                  minimum size=1.05cm, inner sep=1pt, font=\footnotesize\bfseries, text=tkFg, align=center},
+  agent/.default = tkPrimary,
+  % Decision diamond
+  decision/.style = {diamond, aspect=1.9, draw=tkWarning, fill=tkWarning!14!tkBg,
+                     line width=0.7pt, inner sep=1.5pt, font=\footnotesize, text=tkFg, align=center},
+  % Terminal (start/stop) pill
+  terminal/.style = {tk, rounded rectangle, fill=tkPrimary!14!tkBg, draw=tkPrimary!70!tkBg},
+%
+  % ---------------------------------------------------------- grouping ----
+  group/.style = {draw=#1!55!tkBg, fill=#1!5!tkBg, rounded corners=6pt,
+                  dashed, dash pattern=on 3pt off 2pt, line width=0.6pt, inner sep=7pt},
+  group/.default = tkMuted,
+  panel/.style = {draw=tkBorder, fill=tkSurface, rounded corners=6pt, text=tkFg,
+                  line width=0.5pt, inner sep=7pt},
+  group label/.style = {font=\scriptsize\bfseries, text=#1, inner sep=1pt, fill=tkBg},
+  group label/.default = tkMuted,
+  note/.style  = {font=\scriptsize, text=tkMuted, align=center, inner sep=1.5pt},
+  math label/.style = {font=\footnotesize, text=tkFg, inner sep=1.5pt},
+%
+  % ------------------------------------------------------------ arrows ----
+  >={Stealth[length=4.6pt, width=4pt]},
+  flow/.style     = {->, draw=tkFg!60!tkBg, line width=0.8pt},
+  flow strong/.style = {->, draw=tkFg, line width=1.1pt},
+  flow dashed/.style = {flow, dashed, dash pattern=on 3pt off 2pt},
+  flow color/.style  = {->, draw=#1, line width=0.9pt},
+  bidir/.style    = {<->, draw=tkFg!60!tkBg, line width=0.8pt},
+  residual/.style = {->, draw=tkMuted!80!tkBg, line width=0.7pt, rounded corners=5pt},
+  feedback/.style = {->, draw=tkAccent, line width=0.9pt, dashed, dash pattern=on 3pt off 2pt, rounded corners=6pt},
+  gradient/.style = {->, draw=tkError!85!tkBg, line width=0.9pt, dash pattern=on 1.2pt off 1.6pt},
+  link/.style     = {draw=tkBorder!70!tkMuted, line width=0.45pt},
+  brace/.style    = {decorate, decoration={brace, amplitude=4pt, raise=2pt}, draw=tkMuted, line width=0.6pt},
+%
+  % ---------------------------------------------- overlay integration ----
+  % reveal=<n>      element appears from slide n on (only when progressive)
+  % focus=<spec>  element is highlighted on the given slides
+  reveal/.code = {\def\tkcurrentreveal{#1}\iftoolkitprogressive\pgfkeysalso{visible on=<#1->}\fi},
+  % background: like `on background layer`, but keeps the enclosing reveal step
+  % (pgf layers do not inherit the visibility of the surrounding scope)
+  % (`on background layer` discards other scope options, so the visibility is
+  %  passed through `every on background layer`)
+  background/.code = {%
+    \ifdefined\tkcurrentreveal\iftoolkitprogressive
+      \pgfkeysalso{every on background layer/.append style/.expanded={visible on=<\tkcurrentreveal->}}%
+    \fi\fi
+    \pgfkeysalso{on background layer}},
+  focus/.code = {\iftoolkitprogressive\pgfkeysalso{alt=<#1>{highlighted}{}}\fi},
+  % Unconditional variants for hand-written overlays
+  % usage: show on=<2->, highlight on=<3>
+  show on/.style      = {visible on={#1}},
+  highlight on/.style = {alt={#1{highlighted}{}}},
+}
+
+% -----------------------------------------------------------------------------
+%  \tkvector[<colour>]{<name>}{<x,y>}{<n cells>}
+%  Vertical embedding vector made of n cells, centred at (x,y).
+%  Creates nodes <name> (fitting box) and <name>-1 ... <name>-n (top to bottom).
+% -----------------------------------------------------------------------------
+\NewDocumentCommand\tkvector{O{tkEmbedding} m m m O{0.24cm}}{%
+  \begin{scope}[shift={(#3)}]
+    \foreach \tkveci in {1,...,#4}{%
+      \pgfmathsetmacro\tkvecy{((#4+1)/2-\tkveci)*#5}%
+      \node[cell=#1, minimum size=#5-0.03cm] (#2-\tkveci) at (0,\tkvecy pt) {};
+    }%
+  \end{scope}%
+  \node[fit=(#2-1)(#2-#4), inner sep=0pt] (#2) {};%
+}
+
+% -----------------------------------------------------------------------------
+%  \tkcuboid{<key=value>}  3-D tensor / feature-map block
+%    at={(x,y)}  front-face lower-left corner
+%    w, h        front face width/height (cm)      d  depth (cm, drawn at 45 deg)
+%    color       semantic colour                    name  node name of front face
+%    label       text under the block               top   text above the block
+% -----------------------------------------------------------------------------
+\makeatletter
+\pgfkeys{/tkcube/.is family, /tkcube,
+  at/.store in=\tkcube@at,       at={(0,0)},
+  w/.store in=\tkcube@w,         w=0.3,
+  h/.store in=\tkcube@h,         h=2,
+  d/.store in=\tkcube@d,         d=1,
+  color/.store in=\tkcube@c,     color=tkEncoder,
+  name/.store in=\tkcube@name,   name=cube,
+  label/.store in=\tkcube@label, label={},
+  top/.store in=\tkcube@top,     top={},
+  opacity/.store in=\tkcube@op,  opacity=1,
+}
+\newcommand\tkcuboid[1]{%
+  \pgfkeys{/tkcube, #1}%
+  \begin{scope}[shift/.expanded={\tkcube@at}, line width=0.5pt, draw=\tkcube@c!80!tkFg, opacity=\tkcube@op]
+    \pgfmathsetmacro\tkcube@dx{0.5*\tkcube@d}%
+    \pgfmathsetmacro\tkcube@dy{0.38*\tkcube@d}%
+    % side face
+    \filldraw[fill=\tkcube@c!55!tkBg]
+      (\tkcube@w,0) -- ++(\tkcube@dx,\tkcube@dy) -- ++(0,\tkcube@h) -- ++(-\tkcube@dx,-\tkcube@dy) -- cycle;
+    % top face
+    \filldraw[fill=\tkcube@c!22!tkBg]
+      (0,\tkcube@h) -- ++(\tkcube@dx,\tkcube@dy) -- ++(\tkcube@w,0) -- ++(-\tkcube@dx,-\tkcube@dy) -- cycle;
+    % front face
+    \filldraw[fill=\tkcube@c!38!tkBg] (0,0) rectangle (\tkcube@w,\tkcube@h);
+    \node[inner sep=0pt, fit={(0,0)(\tkcube@w,\tkcube@h)}] (\tkcube@name) {};
+    \ifx\tkcube@label\@empty\else
+      \node[note, anchor=north, text width=1.6cm] at (0.5*\tkcube@w+0.25*\tkcube@d, -0.12) {\tkcube@label};
+    \fi
+    \ifx\tkcube@top\@empty\else
+      \node[note, anchor=south, text=tkFg] at (0.5*\tkcube@w+0.5*\tkcube@dx, \tkcube@h+\tkcube@dy+0.05) {\tkcube@top};
+    \fi
+  \end{scope}%
+}
+\makeatother
+
+% -----------------------------------------------------------------------------
+%  \tkmatrix[<colour>]{<name>}{<x,y>}{<rows>}{<cols>}[<cell size>][<seed>]
+%  Shaded matrix (weights, activations), centred at (x,y). Shading is a fixed
+%  pseudo-random pattern (change <seed> for variety); it carries no data.
+%  Creates node <name> around the grid.
+% -----------------------------------------------------------------------------
+\NewDocumentCommand\tkmatrix{O{tkPrimary} m m m m O{0.26cm} O{1}}{%
+  \begin{scope}[shift={(#3)}]
+    \foreach \tkmr in {1,...,#4}{%
+      \foreach \tkmc in {1,...,#5}{%
+        \pgfmathtruncatemacro\tkmint{18+11*mod(\tkmr*37+\tkmc*23+#7*13,5)}%
+        \pgfmathsetmacro\tkmx{(\tkmc-(#5+1)/2)*#6}%
+        \pgfmathsetmacro\tkmy{((#4+1)/2-\tkmr)*#6}%
+        \fill[#1!\tkmint!tkBg] (\tkmx pt-0.5*#6,\tkmy pt-0.5*#6) rectangle ++(#6,#6);
+      }}%
+    \node[draw=#1!75!tkBg, line width=0.6pt, inner sep=0pt, minimum width=#5*#6, minimum height=#4*#6] (#2) at (0,0) {};
+    \foreach \tkmc in {1,...,#5}{\ifnum\tkmc>1
+        \draw[tkBg, line width=0.35pt] ([xshift=(\tkmc-1)*#6]#2.north west) -- ([xshift=(\tkmc-1)*#6]#2.south west);\fi}%
+    \foreach \tkmr in {1,...,#4}{\ifnum\tkmr>1
+        \draw[tkBg, line width=0.35pt] ([yshift=-(\tkmr-1)*#6]#2.north west) -- ([yshift=-(\tkmr-1)*#6]#2.north east);\fi}%
+  \end{scope}%
+}

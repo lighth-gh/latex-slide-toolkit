@@ -1,0 +1,55 @@
+% =============================================================================
+%  examples/gallery/main.tex  --  visual index of every diagram and chart
+%  One static slide per library file; frame titles are the file names so that
+%  scripts/export-gallery.py can find them. Build:
+%    .\scripts\build.ps1 examples\gallery
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{uit-blue}
+\providecommand\toolkitlang{english}
+\input{\toolkitroot core/preamble.tex}
+
+\title{latex-slide-toolkit gallery}
+\subtitle{16 TikZ diagrams and 8 PGFPlots charts}
+\author{latex-slide-toolkit}
+\date{Theme: \toolkitthemename}
+\titlebadge{Gallery}
+
+\newcommand\galleryitem[3]{% type, name, source line
+  \begin{frame}{#1/#2}
+    \ifstrequal{#1}{charts}{\chart{#2}}{\diagram{#2}}
+    \ifstrempty{#3}{}{\slidesource{\faIcon{book-open}~#3}}
+  \end{frame}}
+
+\begin{document}
+\maketitle
+
+\section{Diagrams}
+\galleryitem{diagrams}{transformer}{\textcite{vaswani2017attention}}
+\galleryitem{diagrams}{self-attention}{\textcite{vaswani2017attention}}
+\galleryitem{diagrams}{encoder-decoder}{\textcite{sutskever2014seq2seq}}
+\galleryitem{diagrams}{neural-network}{}
+\galleryitem{diagrams}{cnn}{Style inspired by PlotNeuralNet (MIT)}
+\galleryitem{diagrams}{rag}{\textcite{lewis2020rag}}
+\galleryitem{diagrams}{ai-agent}{\textcite{weng2023agents}; \textcite{yao2023react}}
+\galleryitem{diagrams}{agent-memory}{\textcite{sumers2024coala}}
+\galleryitem{diagrams}{multi-agent}{\textcite{du2024debate}}
+\galleryitem{diagrams}{lora}{\textcite{hu2022lora}}
+\galleryitem{diagrams}{contrastive-learning}{\textcite{chen2020simclr}}
+\galleryitem{diagrams}{embedding-space}{\textcite{mikolov2013regularities}}
+\galleryitem{diagrams}{training-pipeline}{}
+\galleryitem{diagrams}{decision-tree}{\textcite{breiman1984cart}}
+\galleryitem{diagrams}{flowchart}{}
+\galleryitem{diagrams}{pipeline}{}
+
+\section{Charts}
+\galleryitem{charts}{grouped-bar}{}
+\galleryitem{charts}{horizontal-bar}{}
+\galleryitem{charts}{ablation}{}
+\galleryitem{charts}{learning-curve}{}
+\galleryitem{charts}{confusion-matrix}{}
+\galleryitem{charts}{roc-curve}{}
+\galleryitem{charts}{scatter}{}
+\galleryitem{charts}{radar}{}
+\end{document}

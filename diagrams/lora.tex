@@ -1,0 +1,52 @@
+% =============================================================================
+%  diagrams/lora.tex  --  Low-Rank Adaptation (LoRA)
+%  After Hu et al. (2022), "LoRA: Low-Rank Adaptation of Large Language Models",
+%  Fig. 1 (redrawn). Parameter counts on the right are arithmetic, not results.
+%  Size ~12.8 x 5.8 cm.  Steps: 1 frozen path  2 low-rank update  3 merge + counts
+% =============================================================================
+\begin{tikzpicture}
+  % ------------------------------------------------------ frozen weights ----
+  \begin{scope}[reveal=1]
+    \node[input, minimum width=4.4cm, minimum height=0.5cm, font=\scriptsize] (x) at (2.2,0) {$x \in \mathbb{R}^{d}$};
+    \node[frozen, minimum width=2.25cm, minimum height=2.5cm, font=\small] (W) at (1.05,2.0)
+      {Pretrained\\weights\\[3pt]$W_0 \in \mathbb{R}^{d\times d}$\\[4pt]{\color{tkFrozen}\faIcon{snowflake}~frozen}};
+    \draw[flow] (x.north -| W.south) -- (W.south);
+  \end{scope}
+
+  % ---------------------------------------------------- low-rank update ----
+  \begin{scope}[reveal=2]
+    % A: d -> r (trapezoid narrowing upward)
+    \filldraw[fill=tkTrainable!20!tkBg, draw=tkTrainable, line width=0.9pt, rounded corners=2pt]
+      (2.55,0.75) -- (4.35,0.75) -- (3.85,1.75) -- (3.05,1.75) -- cycle;
+    \node[font=\scriptsize, text=tkFg] at (3.45,1.15) {$A \in \mathbb{R}^{r\times d}$};
+    \node[note, anchor=west] at (4.4,1.0) {$A \sim \mathcal{N}(0,\sigma^2)$};
+    % B: r -> d (trapezoid widening upward)
+    \filldraw[fill=tkTrainable!20!tkBg, draw=tkTrainable, line width=0.9pt, rounded corners=2pt]
+      (3.05,2.25) -- (3.85,2.25) -- (4.35,3.25) -- (2.55,3.25) -- cycle;
+    \node[font=\scriptsize, text=tkFg] at (3.45,2.85) {$B \in \mathbb{R}^{d\times r}$};
+    \node[note, anchor=west] at (4.4,3.0) {$B = 0$ at init};
+    \draw[tkTrainable, line width=0.7pt] (3.05,2.0) -- (3.85,2.0);
+    \node[note, anchor=west, text=tkTrainable] at (3.95,2.0) {rank $r \ll d$};
+    \node[font=\scriptsize\bfseries, text=tkTrainable] at (3.45,3.55) {\faIcon{fire}~trainable};
+    \draw[flow] (3.45,0.25) -- (3.45,0.75);
+  \end{scope}
+
+  % -------------------------------------------------------------- merge ----
+  \begin{scope}[reveal=3]
+    \node[sum] (add) at (2.2,4.25) {};
+    \node[output, minimum width=4.4cm, minimum height=0.5cm, font=\scriptsize] (h) at (2.2,5.0)
+      {$h = W_0x + \frac{\alpha}{r} BAx$};
+    \draw[flow] (W.north) |- (add.west);
+    \draw[flow] (3.45,3.25) |- (add.east);
+    \draw[flow] (add) -- (h);
+    % parameter budget panel (pure arithmetic for d = 4096)
+    \node[panel, anchor=west, text width=4.6cm, align=left, font=\scriptsize] (budget) at (7.0,2.5) {%
+      {\bfseries\color{tkFg}Trainable parameters, one $d\times d$ matrix}\\[4pt]
+      \begin{tabular}{@{}l r@{}}
+        full fine-tune: $d^2$ & \textcolor{tkMuted}{16{,}777{,}216}\\
+        LoRA $r=8$: $2rd$ & \textcolor{tkTrainable}{\bfseries 65{,}536}\\
+      \end{tabular}\\[4pt]
+      {\color{tkMuted}$d = 4096$; ratio $2r/d \approx 0.4\%$}};
+    \node[note, anchor=south west] at ([yshift=2pt]budget.north west) {\faIcon{calculator}~arithmetic, not a benchmark};
+  \end{scope}
+\end{tikzpicture}

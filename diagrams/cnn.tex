@@ -1,0 +1,53 @@
+% =============================================================================
+%  diagrams/cnn.tex  --  convolutional network with 3-D feature maps
+%  Style inspired by PlotNeuralNet (H. Iqbal, MIT licence); re-implemented with
+%  \tkcuboid from core/tikz-styles.tex (no code copied).
+%  Shapes follow a generic VGG-like stack for a 224x224 RGB image.
+%  Size ~13.2 x 5.2 cm.  Steps: 1 input  2 conv/pool stack  3 classifier head
+%  Arrows start right of each block's depth face (x0 + w + d/2).
+% =============================================================================
+\begin{tikzpicture}
+  % ------------------------------------------------------------- input ----
+  \begin{scope}[reveal=1]
+    \tkcuboid{at={(0,0.3)}, w=0.12, h=3.2, d=3.2, color=tkInput, name=img,
+              label={Input\\224{\texttimes}224{\texttimes}3}}
+    % kernel window lying on the image plane
+    \draw[tkAccent, line width=0.8pt, fill=tkAccent!30!tkBg]
+      (0.62,2.1) -- ++(0.36,0.27) -- ++(0,0.5) -- ++(-0.36,-0.27) -- cycle;
+  \end{scope}
+
+  % -------------------------------------------------------- conv stack ----
+  \begin{scope}[reveal=2]
+    \tkcuboid{at={(2.4,0.55)}, w=0.42, h=2.75, d=2.75, color=tkEncoder, name=c1,
+              label={Conv\,+\,ReLU\\224{\texttimes}224{\texttimes}64}}
+    \tkcuboid{at={(4.75,0.9)}, w=0.22, h=2.0, d=2.0, color=tkFrozen, name=p1,
+              label={Max-pool\\112{\texttimes}112}}
+    \tkcuboid{at={(6.55,1.0)}, w=0.62, h=1.8, d=1.8, color=tkEncoder, name=c2,
+              label={Conv\,+\,ReLU\\112{\texttimes}112{\texttimes}128}}
+    \tkcuboid{at={(8.65,1.3)}, w=0.3, h=1.2, d=1.2, color=tkFrozen, name=p2,
+              label={Max-pool\\56{\texttimes}56}}
+    % receptive field: one 3x3 window -> one activation
+    \fill[tkAccent] (3.23,2.6) circle (0.065);
+    \draw[tkAccent, line width=0.5pt, dash pattern=on 2pt off 1.5pt] (0.98,2.37) -- (3.23,2.6);
+    \draw[tkAccent, line width=0.5pt, dash pattern=on 2pt off 1.5pt] (0.98,2.87) -- (3.23,2.6);
+    \node[note, text=tkAccent, anchor=south] (klab) at (0.45,4.95) {3{\texttimes}3 kernel};
+    \draw[tkAccent, line width=0.5pt] (klab.south) -- (0.78,2.75);
+    \foreach \x/\b in {1.82/c1, 4.30/p1, 6.07/c2, 8.17/p2}
+      \draw[flow] (\x,1.9) -- ([xshift=-0.05cm]\b.west |- 0,1.9);
+  \end{scope}
+
+  % ------------------------------------------------------ classifier ----
+  \begin{scope}[reveal=3]
+    \tkvector[tkDecoder]{fc}{10.85,1.95}{10}[0.2cm]
+    \node[note, anchor=north, align=center] at (10.85,0.75) {Flatten\\+ FC};
+    \tkvector[tkOutput]{out}{12.05,1.95}{5}[0.26cm]
+    \fill[tkOutput] (out-2.south west) rectangle (out-2.north east);
+    \node[note, anchor=north, align=center] at (12.05,0.75) {Softmax\\$C$ classes};
+    \draw[flow] (9.65,1.9) -- ([xshift=-0.06cm]fc.west |- 0,1.9);
+    \begin{scope}[background]
+      \foreach \i in {1,...,10} \foreach \j in {1,...,5}
+        \draw[link, line width=0.25pt] (fc-\i.east) -- (out-\j.west);
+    \end{scope}
+    \node[note, anchor=west, text=tkOutput!80!tkFg] at ([xshift=3pt]out-2.east) {``cat''};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,37 @@
+% =============================================================================
+%  components/definition.tex  --  definition / note / warning / insight callouts
+%
+%  \begin{definitionbox}[Self-attention]  ...  \end{definitionbox}
+%  \begin{notebox}[Intuition] ... \end{notebox}
+%  \begin{warningbox}[Pitfall] ... \end{warningbox}
+%  \begin{insightbox}[Why it works] ... \end{insightbox}
+%  \begin{problembox}[Problem statement] ... \end{problembox}
+%  Style: thin coloured left rule + tinted surface, no heavy borders.
+% =============================================================================
+
+\tcbset{
+  tk callout/.style={
+    enhanced,
+    colback=#1!7!tkBg, colframe=#1, coltext=tkFg,
+    boxrule=0pt, leftrule=2.6pt, arc=2pt, sharp corners=west,
+    left=8pt, right=8pt, top=5pt, bottom=6pt,
+    fonttitle=\small\bfseries, coltitle=#1!85!tkFg,
+    attach title to upper, after title={\par\vspace{2pt}},
+    fontupper=\small, halign=left,
+    before skip=4pt, after skip=6pt,
+  },
+}
+
+% \newtkcallout{<env>}{<colour>}{<icon>}{<default title>}
+\NewDocumentCommand\newtkcallout{m m m m}{%
+  \NewTColorBox{#1}{O{#4}}{tk callout=#2, title={\faIcon{#3}~~##1}}}
+
+\newtkcallout{definitionbox}{tkPrimary}{book}{Definition}
+\newtkcallout{notebox}{tkSecondary}{lightbulb}{Note}
+\newtkcallout{insightbox}{tkSuccess}{key}{Insight}
+\newtkcallout{warningbox}{tkWarning}{exclamation-triangle}{Caution}
+\newtkcallout{problembox}{tkError}{bullseye}{Problem}
+\newtkcallout{questionbox}{tkAccent}{question-circle}{Research question}
+
+% Lightweight inline definition:  \define{Perplexity}{exp of the mean NLL}
+\newcommand\define[2]{\term{#1}\,:\enspace #2}

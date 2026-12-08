@@ -1,0 +1,53 @@
+% =============================================================================
+%  diagrams/embedding-space.tex  --  semantic embedding space (2-D sketch)
+%  Point positions are hand-placed for illustration (not a real projection).
+%  The analogy arrows illustrate the king - man + woman ~ queen example of
+%  Mikolov et al. (2013).
+%  Size ~12.6 x 5.6 cm.  Steps: 1 clusters  2 analogy  3 cosine similarity
+% =============================================================================
+\begin{tikzpicture}[
+  pt/.style={circle, fill=#1, inner sep=0pt, minimum size=5pt},
+  wl/.style={font=\scriptsize, text=tkFg, inner sep=1.5pt},
+]
+  % frame
+  \draw[tkBorder, line width=0.5pt, ->] (-0.2,0) -- (8.3,0) node[note, anchor=north east] {dim 1};
+  \draw[tkBorder, line width=0.5pt, ->] (0,-0.2) -- (0,5.4) node[note, anchor=north east, rotate=90] {dim 2};
+
+  \begin{scope}[reveal=1]
+    % animals
+    \foreach \x/\y/\w in {1.6/4.75/dog, 1.85/3.95/puppy}
+      \node[pt=tkCatB, label={[wl]right:\w}] at (\x,\y) {};
+    \foreach \x/\y/\w in {1.0/4.3/cat, 0.75/3.75/tiger}
+      \node[pt=tkCatB, label={[wl]left:\w}] at (\x,\y) {};
+    % countries
+    \foreach \x/\y/\w in {5.9/0.9/Vietnam, 6.7/1.35/Japan, 7.2/0.65/France}
+      \node[pt=tkCatE, label={[wl]right:\w}] at (\x,\y) {};
+    \foreach \c/\x/\y/\t in {tkCatB/1.35/5.2/animals, tkCatE/6.6/2.0/countries}
+      \node[note, text=\c] at (\x,\y) {\t};
+  \end{scope}
+
+  \begin{scope}[reveal=2]
+    \node[pt=tkCatA, label={[wl]left:man}]   (man)   at (2.6,1.05) {};
+    \node[pt=tkCatA, label={[wl]left:woman}] (woman) at (3.05,2.55) {};
+    \node[pt=tkCatA, label={[wl]right:king}]  (king)  at (4.8,1.35) {};
+    \node[pt=tkAccent, label={[wl, text=tkAccent, font=\scriptsize\bfseries]right:queen}] (queen) at (5.25,2.85) {};
+    \draw[flow color=tkMuted] (man) -- (woman);
+    \draw[flow color=tkMuted] (king) -- (queen);
+    \draw[link, dashed] (man) -- (king);
+    \draw[link, dashed] (woman) -- (queen);
+    \node[note, anchor=west, align=left] at (5.0,4.55)
+      {$\vec{v}_{\text{king}} - \vec{v}_{\text{man}} + \vec{v}_{\text{woman}}$\\
+       $\approx \vec{v}_{\text{queen}}$};
+  \end{scope}
+
+  \begin{scope}[reveal=3]
+    \draw[tkSecondary, line width=0.9pt, ->] (0,0) -- (1.6,4.75);
+    \draw[tkSecondary, line width=0.9pt, ->] (0,0) -- (1.85,3.95);
+    \draw[tkSecondary, line width=0.6pt] (64.9:1.3) arc[start angle=64.9, end angle=71.4, radius=1.3]
+      node[midway, anchor=south west, font=\scriptsize, text=tkSecondary, inner sep=1pt] {$\theta$};
+    \node[panel, anchor=west, font=\footnotesize, text width=3.6cm, align=left] at (8.6,2.6) {%
+      {\bfseries\color{tkSecondary}Cosine similarity}\\[3pt]
+      $\cos\theta = \dfrac{\mathbf{u}\cdot\mathbf{v}}{\lVert\mathbf{u}\rVert\,\lVert\mathbf{v}\rVert}$\\[4pt]
+      {\scriptsize\color{tkMuted}small angle $\Rightarrow$ similar meaning}};
+  \end{scope}
+\end{tikzpicture}

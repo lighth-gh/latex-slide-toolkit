@@ -1,0 +1,35 @@
+{
+  "latex-workshop.latex.recipes": [
+    { "name": "latexmk (XeLaTeX, toolkit)", "tools": ["latexmk-toolkit-xelatex"] },
+    { "name": "latexmk (LuaLaTeX, toolkit)", "tools": ["latexmk-toolkit-lualatex"] }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk-toolkit-xelatex",
+      "command": "latexmk",
+      "args": ["-r", "%WORKSPACE_FOLDER%/.latexmkrc", "-xelatex", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "-outdir=%DIR%/build", "%DOC%"],
+      "env": {}
+    },
+    {
+      "name": "latexmk-toolkit-lualatex",
+      "command": "latexmk",
+      "args": ["-r", "%WORKSPACE_FOLDER%/.latexmkrc", "-lualatex", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "-outdir=%DIR%/build", "%DOC%"],
+      "env": {}
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.rootFile.doNotPrompt": true,
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.autoClean.run": "never",
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "[latex]": {
+    "editor.wordWrap": "on",
+    "editor.tabSize": 2
+  },
+  "files.exclude": {
+    "**/build": false
+  }
+}

@@ -1,0 +1,50 @@
+% =============================================================================
+%  components/comparison.tex  --  side-by-side comparisons
+%
+%  \compare{Before / Baseline}{<content>}{After / Ours}{<content>}
+%       left panel is neutral, right panel uses the "proposed" accent.
+%  \compare*{A}{...}{B}{...}   both panels neutral (unranked comparison)
+%  \proscons{<pros items>}{<cons items>}   uses \item inside each
+%  \begin{checklist} \good-item / \bad-item  -> \yes{...}, \no{...}, \maybe{...}
+% =============================================================================
+
+\tcbset{
+  tk panel/.style={
+    enhanced, colback=#1!6!tkBg, colframe=#1!45!tkBg, coltext=tkFg,
+    boxrule=0.6pt, arc=4pt, left=7pt, right=7pt, top=5pt, bottom=6pt,
+    fontupper=\small, valign=top, halign=left,
+    title style={fill=none}, coltitle=#1!85!tkFg, fonttitle=\small\bfseries,
+    colbacktitle=#1!6!tkBg, attach title to upper, after title={\par\vspace{3pt}},
+  },
+}
+
+\NewDocumentCommand\compare{s m +m m +m}{%
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.475\textwidth}
+      \begin{tcolorbox}[tk panel=tkBaseline, title={#2}, equal height group=cmp\thepage]#3\end{tcolorbox}
+    \end{column}
+    \begin{column}{0.475\textwidth}
+      \IfBooleanTF{#1}%
+        {\begin{tcolorbox}[tk panel=tkBaseline, title={#4}, equal height group=cmp\thepage]#5\end{tcolorbox}}%
+        {\begin{tcolorbox}[tk panel=tkProposed, title={#4}, equal height group=cmp\thepage]#5\end{tcolorbox}}%
+    \end{column}
+  \end{columns}}
+
+\newcommand\yes[1]{\item[\textcolor{tkSuccess}{\faIcon{check}}] #1}
+\newcommand\no[1]{\item[\textcolor{tkError}{\faIcon{times}}] #1}
+\newcommand\maybe[1]{\item[\textcolor{tkWarning}{\faIcon{minus}}] #1}
+\newenvironment{checklist}{\begin{itemize}\setlength\itemsep{0.3em}}{\end{itemize}}
+
+\NewDocumentCommand\proscons{+m +m}{%
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.475\textwidth}
+      {\small\bfseries\color{tkSuccess}\faIcon{thumbs-up}~~Strengths\par}\vspace{0.3em}
+      {\color{tkSuccess}\rule{\linewidth}{0.8pt}}
+      \begin{itemize}\small #1\end{itemize}
+    \end{column}
+    \begin{column}{0.475\textwidth}
+      {\small\bfseries\color{tkError}\faIcon{thumbs-down}~~Weaknesses\par}\vspace{0.3em}
+      {\color{tkError}\rule{\linewidth}{0.8pt}}
+      \begin{itemize}\small #2\end{itemize}
+    \end{column}
+  \end{columns}}

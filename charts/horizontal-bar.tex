@@ -1,0 +1,23 @@
+% =============================================================================
+%  charts/horizontal-bar.tex  --  leaderboard / ranking (one highlighted row)
+%  Data: charts/data/leaderboard.csv (ILLUSTRATIVE). Columns: model, baseline,
+%  proposed -- put the score in exactly one of the two columns, `nan` in the other.
+% =============================================================================
+\pgfplotstableread[tk csv]{\hbfile}\hbtable
+\begin{tikzpicture}
+  \begin{axis}[
+    tk axis, tk hbars=11pt,
+    width=7.6cm, height=4.6cm,
+    xmin=50, xmax=85,
+    xlabel={\hbxlabel},
+    ytick={0,...,4}, yticklabels from table={\hbtable}{model},
+    unbounded coords=discard,
+    nodes near coords, every node near coord/.append style={font=\scriptsize, text=tkFg,
+      /pgf/number format/fixed, /pgf/number format/precision=1},
+  ]
+    \addplot[baseline, bar shift=0pt] table[y expr=\coordindex, x=baseline] {\hbtable};
+    \addplot[proposed, bar shift=0pt, every node near coord/.append style={text=tkProposed, font=\scriptsize\bfseries}]
+      table[y expr=\coordindex, x=proposed] {\hbtable};
+  \end{axis}
+\end{tikzpicture}
+\showchartnote

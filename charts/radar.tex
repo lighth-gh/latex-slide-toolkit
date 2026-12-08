@@ -1,0 +1,27 @@
+% =============================================================================
+%  charts/radar.tex  --  radar (spider) chart for capability profiles
+%  Inline values (ILLUSTRATIVE), 6 axes at 60 degree steps, scale 0-100.
+%  Repeat the first point at 360 degrees to close each polygon.
+% =============================================================================
+\begin{tikzpicture}
+  \begin{polaraxis}[
+    width=3.9cm, height=3.9cm,
+    xtick={0,60,...,300}, xticklabels/.expanded={\radaraxes},
+    x tick label style={font=\scriptsize, text=tkFg},
+    ytick={25,50,75,100}, yticklabels={}, ymin=0, ymax=100,
+    grid=both, major grid style={tkBorder, line width=0.5pt},
+    axis line style={tkBorder}, tick style={draw=none},
+    legend style={at={(0.5,-0.3)}, anchor=north, legend columns=-1, draw=none, fill=none, font=\scriptsize, text=tkFg,
+                  /tikz/every even column/.append style={column sep=0.3cm}},
+    legend cell align=left,
+  ]
+    \addplot[baseline, fill opacity=0.18, draw opacity=1, line width=1pt, mark=none]
+      coordinates {(0,62) (60,70) (120,55) (180,78) (240,60) (300,72) (360,62)};
+    \addplot[draw=tkBaselineAlt, fill=tkBaselineAlt, fill opacity=0.18, line width=1pt, mark=none]
+      coordinates {(0,70) (60,58) (120,66) (180,70) (240,74) (300,64) (360,70)};
+    \addplot[proposed, fill opacity=0.22, draw opacity=1, line width=1.6pt, mark=*, mark size=1.4pt]
+      coordinates {(0,84) (60,79) (120,77) (180,81) (240,80) (300,75) (360,84)};
+    \legend{Baseline A, Baseline B, Proposed}
+  \end{polaraxis}
+\end{tikzpicture}
+\showchartnote

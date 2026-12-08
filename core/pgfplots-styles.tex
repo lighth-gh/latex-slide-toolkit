@@ -1,0 +1,125 @@
+% =============================================================================
+%  core/pgfplots-styles.tex  --  chart vocabulary on top of the semantic palette
+%
+%  Usage:   \begin{axis}[tk axis, tk bars, ...]
+%             \addplot[baseline] ...;   % neutral grey
+%             \addplot[proposed] ...;   % highlighted accent
+%  Data honesty: every chart template shows \chartnote (default
+%  "Illustrative data") until you replace it with the real source.
+% =============================================================================
+
+\pgfplotsset{
+  % ---------------------------------------------------------------- axis ----
+  tk axis/.style = {
+    width=0.9\linewidth, height=5.4cm,
+    scale only axis=false,
+    axis line style={tkMuted!55!tkBg, line width=0.6pt},
+    axis x line*=bottom, axis y line*=left,
+    tick style={tkMuted!55!tkBg, line width=0.5pt},
+    major tick length=2.5pt,
+    tick label style={font=\scriptsize, text=tkMuted},
+    label style={font=\footnotesize, text=tkFg},
+    title style={font=\footnotesize\bfseries, text=tkFg},
+    every axis title/.append style={yshift=-2pt},
+    grid=none,
+    ymajorgrids=true,
+    major grid style={tkBorder!65!tkBg, line width=0.4pt},
+    legend style={
+      draw=none, fill=none, font=\scriptsize, text=tkFg,
+      /tikz/every even column/.append style={column sep=0.35cm},
+    },
+    legend cell align=left,
+    legend image post style={line width=1pt},
+    every axis plot/.append style={line width=1.15pt},
+    /pgf/number format/.cd, 1000 sep={\,},
+  },
+  tk axis no grid/.style = {tk axis, ymajorgrids=false},
+  legend above/.style = {legend style={at={(0.5,1.02)}, anchor=south, legend columns=-1}},
+  legend right/.style = {legend style={at={(1.02,0.5)}, anchor=west, legend columns=1}},
+  legend inside/.style = {legend style={at={(0.97,0.05)}, anchor=south east, legend columns=1,
+                          fill=tkBg, fill opacity=0.85, text opacity=1}},
+%
+  % ---------------------------------------------------------------- bars ----
+  tk bars/.style = {
+    ybar, bar width=#1, enlarge x limits=0.14,
+    ymin=0, xtick=data, x tick label style={font=\scriptsize, text=tkFg},
+    every axis plot/.append style={line width=0pt, draw=none},
+  },
+  tk bars/.default = 9pt,
+  tk hbars/.style = {
+    xbar, bar width=#1, enlarge y limits=0.12,
+    xmin=0, ytick=data, y tick label style={font=\scriptsize, text=tkFg},
+    xmajorgrids=true, ymajorgrids=false,
+    axis x line*=bottom, axis y line*=none,
+    every axis plot/.append style={line width=0pt, draw=none},
+  },
+  tk hbars/.default = 8pt,
+  bar values/.style = {
+    nodes near coords, every node near coord/.append style={
+      font=\scriptsize, text=tkFg, /pgf/number format/fixed, /pgf/number format/precision=#1},
+  },
+  bar values/.default = 1,
+%
+  % ------------------------------------------------------- series styles ----
+  baseline/.style      = {fill=tkBaseline, draw=tkBaseline, color=tkBaseline},
+  baseline alt/.style  = {fill=tkBaselineAlt, draw=tkBaselineAlt, color=tkBaselineAlt},
+  proposed/.style      = {fill=tkProposed, draw=tkProposed, color=tkProposed},
+  series A/.style = {fill=tkCatA, draw=tkCatA, color=tkCatA},
+  series B/.style = {fill=tkCatB, draw=tkCatB, color=tkCatB},
+  series C/.style = {fill=tkCatC, draw=tkCatC, color=tkCatC},
+  series D/.style = {fill=tkCatD, draw=tkCatD, color=tkCatD},
+  series E/.style = {fill=tkCatE, draw=tkCatE, color=tkCatE},
+  % Lines
+  line baseline/.style = {color=tkBaseline, mark=none, line width=1.1pt},
+  line proposed/.style = {color=tkProposed, mark=none, line width=1.6pt},
+  line train/.style    = {color=tkSecondary, mark=none, line width=1.3pt},
+  line val/.style      = {color=tkAccent, mark=none, line width=1.3pt, dash pattern=on 4pt off 2pt},
+  line chance/.style   = {color=tkMuted, mark=none, line width=0.7pt, dash pattern=on 2pt off 2pt},
+  cycle list={
+    {tkCatA, mark=*, mark size=1.6pt},
+    {tkCatB, mark=square*, mark size=1.5pt},
+    {tkCatD, mark=triangle*, mark size=1.9pt},
+    {tkCatE, mark=diamond*, mark size=1.9pt},
+    {tkCatC, mark=o, mark size=1.6pt},
+  },
+%
+  % ---------------------------------------------------------- colormaps ----
+  colormap={tk sequential}{color=(tkBg) color=(tkSecondary!45!tkBg) color=(tkPrimary)},
+  colormap={tk diverging}{color=(tkSecondary) color=(tkBg) color=(tkAccent)},
+}
+
+% Chart footnote: replaces the default "Illustrative data" warning.
+%   \renewcommand\chartnote{Source: Vaswani et al. (2017), Table 2}
+%   \renewcommand\chartnote{}   hides the note (e.g. one shared note per slide)
+\newcommand\chartnote{\faIcon{info-circle}~Illustrative data, not experimental results}
+
+% Path to the shared chart data folder
+\newcommand\chartdata[1]{\toolkitroot charts/data/#1}
+
+% CSV reading convention: comma separated, lines starting with # are comments
+% (every bundled data file starts with an "ILLUSTRATIVE DATA" comment line).
+\pgfplotstableset{tk csv/.style={col sep=comma, comment chars={\#}}}
+\newcommand\showchartnote{%
+  \ifdefempty{\chartnote}{}{%
+    \par\vspace{0.15em}{\scriptsize\color{tkMuted}\chartnote\par}}}
+
+% --- Chart parameters (override with \renewcommand before \chart{...}) ---------
+% grouped-bar
+\newcommand\gbfile{\chartdata{model-comparison.csv}}
+\newcommand\gbnameA{Baseline A}
+\newcommand\gbnameB{Baseline B}
+\newcommand\gbnameP{Proposed}
+% horizontal-bar
+\newcommand\hbfile{\chartdata{leaderboard.csv}}
+\newcommand\hbxlabel{Macro-F1 (\%)}
+% learning-curve  (\lcbest = epoch with the lowest validation loss)
+\newcommand\lcfile{\chartdata{training-log.csv}}
+\newcommand\lcbest{26}
+% ablation
+\newcommand\abfull{83.1}
+% confusion-matrix
+\newcommand\cmfile{\chartdata{confusion-matrix.csv}}
+\newcommand\cmclasses{World, Sports, Business, Sci/Tech}
+\newcommand\cmn{4}
+% radar
+\newcommand\radaraxes{Reasoning, Coding, Math, Knowledge, Multilingual, Safety}

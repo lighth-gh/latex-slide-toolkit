@@ -1,0 +1,68 @@
+% =============================================================================
+%  diagrams/self-attention.tex  --  scaled dot-product self-attention (Q, K, V)
+%  Concept after Vaswani et al. (2017). Attention weights below are a hand-made
+%  illustration (row-normalised), not model output.
+%  Size ~13.4 x 5.6 cm.  Progressive steps:
+%    1 tokens X   2 projections Q,K,V   3 scores softmax(QK^T/sqrt d)   4 output A V
+% =============================================================================
+\begin{tikzpicture}[cs/.store in=\cs, cs=0.27cm]
+  % ---------------------------------------------------------------- X ----
+  \begin{scope}[reveal=1]
+    \tkmatrix[tkEmbedding]{X}{0.9,2.2}{4}{5}[0.27cm][2]
+    \foreach \w [count=\i] in {The, cat, sat, down}
+      \node[anchor=east, font=\scriptsize\ttfamily, text=tkFg] at ([yshift=-(\i-0.5)*0.27cm, xshift=-2pt]X.north west) {\w};
+    \node[math label, anchor=north] at ([yshift=-3pt]X.south) {$X \in \mathbb{R}^{n\times d}$};
+  \end{scope}
+
+  % ----------------------------------------------------------- Q, K, V ----
+  \begin{scope}[reveal=2]
+    \tkmatrix[tkInput]{Q}{3.9,4.0}{4}{3}[0.27cm][3]
+    \tkmatrix[tkAttention]{K}{3.9,2.2}{4}{3}[0.27cm][5]
+    \tkmatrix[tkOutput]{V}{3.9,0.4}{4}{3}[0.27cm][7]
+    \foreach \m/\n in {Q/Q, K/K, V/V}{
+      \draw[flow] (X.east) to[out=0, in=180] node[pos=0.62, fill=tkBg, inner sep=1pt, font=\scriptsize] {$W_{\n}$} (\m.west);
+      \node[math label, anchor=west] at ([xshift=2pt]\m.east) {$\n$};}
+  \end{scope}
+
+  % ------------------------------------------------- attention weights ----
+  % rows = queries, columns = keys; each row sums to 1
+  \begin{scope}[reveal=3, shift={(7.45,2.3)}]
+    \def\aw{{%
+      {0.70,0.10,0.10,0.10},
+      {0.15,0.55,0.20,0.10},
+      {0.05,0.45,0.35,0.15},
+      {0.05,0.15,0.40,0.40}}}
+    \foreach \r in {0,...,3}{
+      \foreach \c in {0,...,3}{
+        \pgfmathsetmacro\v{\aw[\r][\c]}
+        \pgfmathtruncatemacro\pct{6+90*\v}
+        \fill[tkAttention!\pct!tkBg] (\c*0.5-1.0,1.0-\r*0.5) rectangle ++(0.48,-0.48);
+        \ifdim \v pt>0.3pt
+          \node[font=\scriptsize, text=tkOnColor, inner sep=0pt] at (\c*0.5-0.76,0.76-\r*0.5) {\pgfmathprintnumber[fixed,precision=2,fixed zerofill,skip 0.]{\v}};
+        \else
+          \node[font=\scriptsize, text=tkMuted, inner sep=0pt] at (\c*0.5-0.76,0.76-\r*0.5) {\pgfmathprintnumber[fixed,precision=2,fixed zerofill,skip 0.]{\v}};
+        \fi
+      }}
+    \node[inner sep=0pt, fit={(-1.0,1.0)(0.98,-0.98)}] (A) {};
+    \foreach \w [count=\i from 0] in {The, cat, sat, down}{
+      \node[anchor=east, font=\scriptsize\ttfamily, text=tkFg] at (-1.04,0.76-\i*0.5) {\w};
+      \node[anchor=south west, rotate=40, font=\scriptsize\ttfamily, text=tkFg, inner sep=1pt] at (\i*0.5-0.82,1.04) {\w};}
+    \node[note, anchor=north] at (0,-1.05) {rows: queries \textperiodcentered{} columns: keys};
+    \node[math label, anchor=north] at (0,-1.42) {$A=\mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)$};
+  \end{scope}
+  \begin{scope}[reveal=3]
+    \draw[flow] (Q.east) ++(0.32,0) to[out=0, in=160] ([xshift=-0.78cm, yshift=0.35cm]A.west);
+    \draw[flow] (K.east) ++(0.32,0) -- ([xshift=-0.78cm, yshift=-0.1cm]A.west |- K.east);
+  \end{scope}
+
+  % ------------------------------------------------------------ output ----
+  \begin{scope}[reveal=4]
+    \node[prod] (mul) at (9.95,2.3) {};
+    \draw[flow] (A.east) -- (mul);
+    \draw[flow] (V.east) ++(0.32,0) -- ++(0.25,0) |- (8.6,-0.35) -| (mul.south);
+    \tkmatrix[tkSecondary]{Z}{11.55,2.3}{4}{3}[0.27cm][9]
+    \draw[flow] (mul) -- (Z.west);
+    \node[math label, anchor=north] at ([yshift=-3pt]Z.south) {$Z = AV$};
+    \node[note, anchor=south, text width=2.6cm] at ([yshift=4pt]Z.north) {weighted mix of\\value vectors};
+  \end{scope}
+\end{tikzpicture}

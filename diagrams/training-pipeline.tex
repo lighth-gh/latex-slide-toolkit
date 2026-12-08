@@ -1,0 +1,41 @@
+% =============================================================================
+%  diagrams/training-pipeline.tex  --  training loop vs. inference path
+%  Size ~13.4 x 5.2 cm.  Steps: 1 forward pass  2 loss + backprop  3 deployment
+% =============================================================================
+\begin{tikzpicture}[
+  stage/.style={minimum width=1.95cm, minimum height=0.9cm, font=\scriptsize, inner sep=2pt},
+  lane/.style={font=\scriptsize\bfseries, text=tkMuted, anchor=west},
+]
+  % ---------------------------------------------------------- training ----
+  \begin{scope}[reveal=1]
+    \node[lane] at (-1.0,4.55) {\faIcon{dumbbell}~~TRAINING};
+    \node[database=tkData, minimum width=1.5cm, minimum height=1.05cm, font=\scriptsize] (data) at (0,3.3) {Labelled\\data};
+    \node[process, stage] (pre) at (2.5,3.3) {\faIcon{filter}\\[1pt]Pre-process\\\& batch};
+    \node[trainable, stage] (model) at (5.15,3.3) {\faIcon{fire}\\[1pt]Model $f_\theta$};
+    \node[box=tkSecondary, stage] (pred) at (7.8,3.3) {Predictions\\$\hat{y}$};
+    \draw[flow] (data) -- (pre);
+    \draw[flow] (pre) -- (model);
+    \draw[flow] (model) -- (pred);
+  \end{scope}
+  \begin{scope}[reveal=2]
+    \node[error, stage] (loss) at (10.4,3.3) {\faIcon{bullseye}\\[1pt]Loss $\mathcal{L}(\hat{y}, y)$};
+    \draw[flow] (pred) -- (loss);
+    \draw[gradient] (loss.north) -- ++(0,0.5) -| node[note, pos=0.25, above, text=tkError] {backprop $\nabla_\theta\mathcal{L}$, optimiser step} (model.north);
+    \draw[flow dashed] (data.south) -- ++(0,-0.42) -| node[note, pos=0.12, below] {labels $y$} (loss.south);
+  \end{scope}
+
+  % -------------------------------------------------------- inference ----
+  \begin{scope}[reveal=3]
+    \draw[tkBorder, line width=0.5pt, dash pattern=on 1pt off 2pt] (-1.0,2.05) -- (11.6,2.05);
+    \node[lane] at (-1.0,1.75) {\faIcon{rocket}~~INFERENCE};
+    \node[input, stage] (new) at (0,0.65) {\faIcon{inbox}\\[1pt]New input};
+    \node[process, stage] (pre2) at (2.5,0.65) {Same\\pre-processing};
+    \node[frozen, stage] (model2) at (5.15,0.65) {\faIcon{snowflake}\\[1pt]Model $f_{\theta^*}$};
+    \node[output, stage] (out) at (7.8,0.65) {\faIcon{check}\\[1pt]Prediction};
+    \draw[flow] (new) -- (pre2);
+    \draw[flow] (pre2) -- (model2);
+    \draw[flow] (model2) -- (out);
+    \draw[flow color=tkTrainable] (model.south) -- node[note, right, text=tkTrainable] {export $\theta^*$} (model2.north);
+    \node[note, anchor=west, align=left] at (9.05,0.65) {monitor drift\\\& retrain};
+  \end{scope}
+\end{tikzpicture}

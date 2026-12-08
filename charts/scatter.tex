@@ -1,0 +1,31 @@
+% =============================================================================
+%  charts/scatter.tex  --  accuracy vs. model size (efficiency frontier)
+%  Inline coordinates (ILLUSTRATIVE). Log-scale x axis, hand-placed labels
+%  (move them if points change), dashed previous frontier, proposed highlighted.
+% =============================================================================
+\begin{tikzpicture}
+  \begin{axis}[
+    tk axis, width=7.1cm, height=5.0cm,
+    xmode=log, log basis x=10, xmin=50, xmax=30000,
+    xlabel={Parameters (millions, log scale)}, ylabel={Accuracy (\%)},
+    ymin=68, ymax=88, xmajorgrids=true,
+    log ticks with fixed point,
+    clip=false,
+  ]
+    \addplot[line chance, color=tkMuted, mark=none] coordinates {(110,72.1) (340,76.4) (1300,79.2) (7000,83.0) (13000,84.1)};
+    \addplot[only marks, mark=*, mark size=2.4pt, color=tkBaseline] coordinates {
+      (110,72.1) (340,76.4) (1300,79.2) (7000,83.0) (13000,84.1) (770,74.0)};
+    \addplot[only marks, mark=star, mark size=5pt, color=tkProposed, line width=1.1pt] coordinates {(1100,84.6)};
+    \begin{scope}[every node/.style={font=\scriptsize, text=tkMuted, inner sep=2pt}]
+      \node[anchor=north west] at (axis cs:110,72.1) {Model A};
+      \node[anchor=north west] at (axis cs:340,76.4) {Model B};
+      \node[anchor=north west] at (axis cs:1300,79.2) {Model C};
+      \node[anchor=north west] at (axis cs:770,74.0) {Model F};
+      \node[anchor=north] at (axis cs:7000,82.6) {Model D};
+      \node[anchor=south east] at (axis cs:13000,84.3) {Model E};
+      \node[anchor=south, text=tkProposed, font=\scriptsize\bfseries] at (axis cs:1100,85.1) {Ours};
+      \node[anchor=south east] at (axis cs:28000,68.4) {dashed: previous frontier};
+    \end{scope}
+  \end{axis}
+\end{tikzpicture}
+\showchartnote

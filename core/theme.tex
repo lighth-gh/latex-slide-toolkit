@@ -1,0 +1,84 @@
+% =============================================================================
+%  core/theme.tex  --  Moloch + semantic colour scheme
+%
+%  1. Load Moloch (the only supported Beamer theme in this toolkit).
+%  2. Load the semantic palette from themes/<\toolkittheme>.tex.
+%  3. Map semantic colours onto Beamer colour slots, so Moloch's layout is kept
+%     but every element follows the selected scheme.
+% =============================================================================
+
+\usetheme[
+  progressbar = frametitle,
+  sectionpage = none,        % replaced by components/section-page.tex
+  numbering   = fraction,
+]{moloch}
+
+\newif\iftoolkitdark
+\IfFileExists{\toolkitroot themes/\toolkittheme.tex}{%
+  \toolkitinput{themes/\toolkittheme.tex}%
+}{%
+  \errmessage{latex-slide-toolkit: unknown theme '\toolkittheme'. Use uit-blue, moloch-classic, ai-purple or dark-research}%
+}
+
+% --- Beamer colour mapping ----------------------------------------------------
+\newcommand\toolkitapplycolors{%
+  \setbeamercolor{normal text}{fg=tkFg, bg=tkBg}%
+  \setbeamercolor{structure}{fg=tkPrimary}%
+  \setbeamercolor{alerted text}{fg=tkAccent}%
+  \setbeamercolor{example text}{fg=tkSecondary}%
+  \setbeamercolor{frametitle}{fg=tkFrameTitleFg, bg=tkFrameTitleBg}%
+  \setbeamercolor{palette primary}{fg=tkFrameTitleFg, bg=tkFrameTitleBg}%
+  \setbeamercolor{title}{fg=tkFg}%
+  \setbeamercolor{subtitle}{fg=tkMuted}%
+  \setbeamercolor{author}{fg=tkFg}%
+  \setbeamercolor{institute}{fg=tkMuted}%
+  \setbeamercolor{date}{fg=tkMuted}%
+  \setbeamercolor{section title}{fg=tkFg}%
+  \setbeamercolor{title separator}{fg=tkAccent}%
+  \setbeamercolor{progress bar}{fg=tkAccent, bg=tkAccent!22!tkBg}%
+  \setbeamercolor{progress bar in head/foot}{fg=tkAccent, bg=tkAccent!22!tkBg}%
+  \setbeamercolor{progress bar in section page}{fg=tkAccent, bg=tkBorder}%
+  \setbeamercolor{standout}{fg=tkStandoutFg, bg=tkStandoutBg}%
+  \setbeamercolor{footnote}{fg=tkMuted}%
+  \setbeamercolor{footnote mark}{fg=tkMuted}%
+  \setbeamercolor{page number in head/foot}{fg=tkMuted}%
+  \setbeamercolor{itemize item}{fg=tkAccent}%
+  \setbeamercolor{itemize subitem}{fg=tkMuted}%
+  \setbeamercolor{enumerate item}{fg=tkPrimary}%
+  \setbeamercolor{enumerate subitem}{fg=tkMuted}%
+  \setbeamercolor{description item}{fg=tkPrimary}%
+  \setbeamercolor{block title}{fg=tkPrimary, bg=tkSurface}%
+  \setbeamercolor{block body}{fg=tkFg, bg=tkSurface}%
+  \setbeamercolor{block title alerted}{fg=tkAccent, bg=tkSurface}%
+  \setbeamercolor{block body alerted}{fg=tkFg, bg=tkSurface}%
+  \setbeamercolor{block title example}{fg=tkSecondary, bg=tkSurface}%
+  \setbeamercolor{block body example}{fg=tkFg, bg=tkSurface}%
+  \setbeamercolor{caption name}{fg=tkMuted}%
+  \setbeamercolor{bibliography entry author}{fg=tkFg}%
+  \setbeamercolor{bibliography entry title}{fg=tkPrimary}%
+  \setbeamercolor{bibliography entry location}{fg=tkMuted}%
+  \setbeamercolor{bibliography entry note}{fg=tkMuted}%
+  \setbeamercolor{section in toc}{fg=tkFg}%
+  \setbeamercolor{subsection in toc}{fg=tkMuted}%
+}
+\toolkitapplycolors
+\AtBeginDocument{\toolkitapplycolors}
+
+% --- Structural templates -----------------------------------------------------
+% Compact markers: a small accent dot for items, muted dash for sub-items.
+\setbeamertemplate{itemize item}{%
+  \raisebox{0.2ex}{\tikz\fill[tkAccent] (0,0) circle (0.2em);}}
+\setbeamertemplate{itemize subitem}{%
+  \raisebox{0.3ex}{\tikz\fill[tkMuted] (0,0) rectangle (0.45em,0.12em);}}
+\setbeamertemplate{enumerate item}{\textbf{\insertenumlabel.}}
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{subsection in toc}{}
+\setbeamertemplate{bibliography item}{\faIcon[regular]{file-alt}}
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% Frame title spacing: a little more air than the Moloch default.
+\molochset{
+  frametitle margin top    = 0.75em,
+  frametitle margin bottom = 0.75em,
+}

@@ -1,0 +1,149 @@
+% =============================================================================
+%  Template: paper review (journal club / reading group), ~15 slides, 15 min
+%  Create a copy:  .\scripts\new-presentation.ps1 -Name my-review -Template paper-review
+%  Replace every \todo{...}. Numbers must come from the paper (cite table/figure).
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{uit-blue}
+\providecommand\toolkitlang{english}
+\input{\toolkitroot core/preamble.tex}
+\addbibresource{references.bib}
+
+\title{Paper Title Goes Here}
+\subtitle{First Author et al. \textperiodcentered{} Venue Year}
+\author{Presenter Name}
+\institute{Course / Reading group \textperiodcentered{} University of Information Technology}
+\date{\today}
+\titlebadge{Paper review}
+
+\begin{document}
+\maketitle
+\outlineframe
+
+\section{Motivation}
+
+\begin{frame}{Why this paper matters}
+  \twocol[0.55]{%
+    \begin{itemize}
+      \item \todo{The practical problem in one line}
+      \item \todo{What existing methods fail at}
+      \item \todo{Why now: data, compute, or a new idea}
+    \end{itemize}
+  }{%
+    \placeholderfigure{Teaser figure from the paper\\(cite it with \textbackslash slidesource)}
+  }
+\end{frame}
+
+\begin{frame}{Problem statement}
+  \begin{problembox}[Task]
+    Given \todo{input}, predict / generate \todo{output} such that \todo{objective}.
+  \end{problembox}
+  \begin{questionbox}[Research question]
+    \todo{The single question the paper answers}
+  \end{questionbox}
+\end{frame}
+
+\section{Method}
+
+\begin{frame}{Method overview}
+  % Reuse a library diagram if it fits, e.g. \diagram{rag} or \diagram*{transformer},
+  % or copy diagrams/pipeline.tex next to main.tex and edit the stages.
+  \diagram{pipeline}
+  \vfill
+  \todo{Replace with the paper's architecture; keep labels \textgreater{} \textbackslash scriptsize}
+\end{frame}
+
+\begin{frame}{Key idea in one equation}
+  \keyequation[\todo{what each term means}]{ \mathcal{L} = \mathcal{L}_{\text{task}} + \lambda\, \mathcal{L}_{\text{aux}} }
+  \begin{definitionbox}[Key term]
+    \todo{Define the one concept the audience needs}
+  \end{definitionbox}
+\end{frame}
+
+\begin{frame}{Algorithm}
+  \twocol[0.58]{%
+    \begin{algobox}{Method name}
+      \begin{algorithmic}[1]
+        \Require \todo{inputs}
+        \For{\todo{loop}}
+          \State \todo{step}
+        \EndFor
+        \State \Return \todo{output}
+      \end{algorithmic}
+    \end{algobox}
+  }{%
+    \keypoint{1}{\todo{step}}{\todo{why}}
+    \keypoint{2}{\todo{step}}{\todo{why}}
+  }
+\end{frame}
+
+\section{Experiments}
+
+\begin{frame}{Experimental setup}
+  \twocol{%
+    \begin{itemize}
+      \item \textbf{Datasets:} \todo{names, sizes}
+      \item \textbf{Metrics:} \todo{Acc., F1, BLEU, \ldots}
+      \item \textbf{Baselines:} \todo{list}
+    \end{itemize}
+  }{%
+    \begin{itemize}
+      \item \textbf{Backbone:} \todo{model, params}
+      \item \textbf{Compute:} \todo{GPUs, hours}
+      \item \textbf{Seeds / variance:} \todo{reported?}
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Main results}
+  % Copy numbers from the paper only. Mark the best per column with \best{}.
+  \begin{resulttable}{l c c c}
+    \toprule
+    Method & \todo{Metric 1} & \todo{Metric 2} & \todo{Metric 3} \\
+    \midrule
+    \todo{Baseline 1} & -- & -- & -- \\
+    \todo{Baseline 2} & -- & -- & -- \\
+    \proposedrow
+    \todo{This paper} & -- & -- & -- \\
+    \bottomrule
+  \end{resulttable}
+  \tablenote{Source: \todo{Table N of the paper}}
+\end{frame}
+
+\begin{frame}{What drives the gains? (ablation)}
+  \placeholderfigure{Re-plot the paper's ablation with \textbackslash chart\{ablation\}\\and \textbackslash renewcommand\textbackslash chartnote\{Source: ...\}}
+\end{frame}
+
+\section{Critical assessment}
+
+\begin{frame}{Strengths and weaknesses}
+  \proscons{%
+    \item \todo{strength}
+    \item \todo{strength}
+  }{%
+    \item \todo{weakness}
+    \item \todo{weakness}
+  }
+\end{frame}
+
+\begin{frame}{Discussion questions}
+  \begin{enumerate}
+    \item \todo{Would it work on Vietnamese / low-resource data?}
+    \item \todo{What is the compute--quality trade-off?}
+    \item \todo{Which assumption is most fragile?}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Takeaways}
+  \takeaway{\todo{The one sentence to remember}}
+  \keypoint{1}{\todo{finding}}{\todo{evidence}}
+  \keypoint{2}{\todo{finding}}{\todo{evidence}}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+\qaframe
+\end{document}

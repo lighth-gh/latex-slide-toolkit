@@ -1,0 +1,27 @@
+% =============================================================================
+%  diagrams/flowchart.tex  --  general flowchart (experiment iteration loop)
+%  Template: replace labels; keep the start/process/decision/terminal styles.
+%  Size ~12.6 x 4.6 cm.  Steps: 1 main path  2 decision  3 loop back
+% =============================================================================
+\begin{tikzpicture}[
+  stage/.style={process, minimum width=2.05cm, minimum height=0.85cm, font=\scriptsize},
+]
+  \begin{scope}[reveal=1]
+    \node[terminal, font=\scriptsize, minimum width=1.5cm] (start) at (0,2.6) {Start};
+    \node[stage] (hyp) at (2.45,2.6) {\faIcon{lightbulb}\\[1pt]Hypothesis};
+    \node[stage] (exp) at (5.0,2.6) {\faIcon{flask}\\[1pt]Run experiment};
+    \node[stage] (eval) at (7.55,2.6) {\faIcon{chart-bar}\\[1pt]Evaluate};
+    \draw[flow] (start) -- (hyp);
+    \draw[flow] (hyp) -- (exp);
+    \draw[flow] (exp) -- (eval);
+  \end{scope}
+  \begin{scope}[reveal=2]
+    \node[decision] (ok) at (10.15,2.6) {Better than\\baseline?};
+    \node[terminal, font=\scriptsize, fill=tkSuccess!16!tkBg, draw=tkSuccess, minimum width=1.5cm] (end) at (10.15,0.55) {Report};
+    \draw[flow] (eval) -- (ok);
+    \draw[flow] (ok) -- node[note, right, text=tkSuccess] {yes} (end);
+  \end{scope}
+  \begin{scope}[reveal=3]
+    \draw[feedback] (ok.north) -- ++(0,0.65) -| node[note, pos=0.25, above, text=tkAccent] {no: analyse errors, refine} (hyp.north);
+  \end{scope}
+\end{tikzpicture}

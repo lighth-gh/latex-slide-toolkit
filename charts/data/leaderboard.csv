@@ -1,0 +1,7 @@
+# ILLUSTRATIVE DATA - synthetic values for layout demos, NOT experimental results.
+model,baseline,proposed
+Logistic Reg.,61.3,nan
+BiLSTM,68.9,nan
+BERT-base,74.2,nan
+RoBERTa-large,77.8,nan
+Ours,nan,80.6

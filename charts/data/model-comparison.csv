@@ -1,0 +1,7 @@
+# ILLUSTRATIVE DATA - synthetic values for layout demos, NOT experimental results.
+metric,baselineA,baselineB,proposed
+Accuracy,78.4,81.2,84.9
+Precision,76.1,80.3,83.6
+Recall,74.8,78.9,82.7
+F1,75.4,79.6,83.1
+AUC,83.0,86.5,89.8

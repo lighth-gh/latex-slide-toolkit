@@ -1,0 +1,143 @@
+% =============================================================================
+%  Template: thesis defense, ~20 slides + backup, 20-30 min
+%  .\scripts\new-presentation.ps1 -Name thesis -Template thesis-defense -Language vietnamese
+%  Every number must trace to a thesis table/figure; keep backup slides ready.
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{moloch-classic}
+\providecommand\toolkitlang{english}
+\input{\toolkitroot core/preamble.tex}
+\addbibresource{references.bib}
+
+\title{Thesis Title}
+\subtitle{Bachelor / Master thesis defense}
+\author{Student Name \\[2pt] {\small Supervisor: Dr.\ Supervisor Name}}
+\institute{Faculty of Computer Science \textperiodcentered{} University of Information Technology, VNU-HCM}
+\date{\today}
+\titlebadge{Thesis defense}
+
+\begin{document}
+\maketitle
+\outlineframe
+
+\section{Introduction}
+
+\begin{frame}{Context and motivation}
+  \twocol[0.55]{%
+    \begin{itemize}
+      \item \todo{application context}
+      \item \todo{gap in current solutions}
+      \item \todo{why it is hard}
+    \end{itemize}
+  }{%
+    \placeholderfigure[3.8cm]{Motivating example}
+  }
+\end{frame}
+
+\begin{frame}{Research questions}
+  \begin{questionbox}[RQ1]\todo{question}\end{questionbox}
+  \begin{questionbox}[RQ2]\todo{question}\end{questionbox}
+  \begin{questionbox}[RQ3]\todo{question}\end{questionbox}
+\end{frame}
+
+\begin{frame}{Contributions}
+  \keypoint{1}{\todo{contribution}}{\todo{where in the thesis (chapter)}}
+  \keypoint{2}{\todo{contribution}}{\todo{chapter}}
+  \keypoint{3}{\todo{contribution}}{\todo{chapter}}
+\end{frame}
+
+\section{Related work}
+
+\begin{frame}{Positioning against prior work}
+  \begin{resulttable}{l c c c c}
+    \toprule
+    Work & \todo{property 1} & \todo{property 2} & \todo{property 3} & Open source \\
+    \midrule
+    \todo{Prior work A} & \faIcon{check} & \faIcon{times} & \faIcon{times} & \faIcon{check} \\
+    \todo{Prior work B} & \faIcon{check} & \faIcon{check} & \faIcon{times} & \faIcon{times} \\
+    \proposedrow
+    This thesis & \faIcon{check} & \faIcon{check} & \faIcon{check} & \faIcon{check} \\
+    \bottomrule
+  \end{resulttable}
+\end{frame}
+
+\section{Method}
+
+\begin{frame}{Proposed architecture}
+  \diagram{pipeline}
+  \vfill
+  \todo{Replace with the thesis architecture (copy and edit a library diagram)}
+\end{frame}
+
+\begin{frame}{Core formulation}
+  \keyequation[\todo{explain each term}]{ \todo{objective} }
+\end{frame}
+
+\section{Experiments}
+
+\begin{frame}{Experimental setup}
+  \twocol{%
+    \begin{itemize}
+      \item \textbf{Datasets:} \todo{}
+      \item \textbf{Metrics:} \todo{}
+    \end{itemize}
+  }{%
+    \begin{itemize}
+      \item \textbf{Baselines:} \todo{}
+      \item \textbf{Hardware / seeds:} \todo{}
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Main results}
+  \begin{resulttable}{l c c c}
+    \toprule
+    Method & \todo{Metric} & \todo{Metric} & \todo{Metric} \\
+    \midrule
+    \todo{Baseline} & -- & -- & -- \\
+    \proposedrow
+    Ours & -- & -- & -- \\
+    \bottomrule
+  \end{resulttable}
+  \tablenote{\todo{Thesis Table X; mean $\pm$ std over N runs}}
+\end{frame}
+
+\begin{frame}{Ablation}
+  \placeholderfigure{\textbackslash chart\{ablation\} with thesis numbers and \textbackslash renewcommand\textbackslash chartnote\{Source: Table Y\}}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}{Answers to the research questions}
+  \keypoint{1}{RQ1}{\todo{answer + evidence}}
+  \keypoint{2}{RQ2}{\todo{answer + evidence}}
+  \keypoint{3}{RQ3}{\todo{answer + evidence}}
+\end{frame}
+
+\begin{frame}{Limitations and future work}
+  \twocol{%
+    \begin{limitations}\item \todo{limitation}\end{limitations}
+  }{%
+    \begin{futurework}\item \todo{direction}\end{futurework}
+  }
+\end{frame}
+
+\begin{frame}{Publications and artefacts}
+  \begin{itemize}
+    \item \todo{paper / preprint}
+    \item \todo{code repository, dataset, demo}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+\qaframe
+
+\appendix
+\begin{frame}{Backup: \todo{anticipated question}}
+  \todo{extra table / derivation}
+\end{frame}
+\end{document}

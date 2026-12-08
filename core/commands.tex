@@ -1,0 +1,88 @@
+% =============================================================================
+%  core/commands.tex  --  general-purpose helpers shared by all decks
+% =============================================================================
+
+\usepackage[skins, breakable]{tcolorbox}
+\usepackage{colortbl}
+\usepackage[
+  backend=biber, style=authoryear, maxcitenames=2, maxbibnames=4,
+  giveninits=true, uniquename=false, uniquelist=false,
+  doi=false, url=false, isbn=false, eprint=false,
+]{biblatex}
+% biblatex detokenizes its argument, so expand the path first
+\edef\toolkitbibfile{\toolkitroot references/bibliography.bib}
+\expandafter\addbibresource\expandafter{\toolkitbibfile}
+\renewcommand*{\bibfont}{\scriptsize}
+\setlength\bibitemsep{0.45\baselineskip}
+
+% --- Text emphasis (semantic, not visual) ------------------------------------
+\newcommand\hl[1]{\textcolor{tkAccent}{\textbf{#1}}}      % the one key phrase
+\newcommand\term[1]{\textcolor{tkPrimary}{\textbf{#1}}}   % defined terminology
+\newcommand\muted[1]{\textcolor{tkMuted}{#1}}
+\newcommand\good[1]{\textcolor{tkSuccess}{#1}}
+\newcommand\bad[1]{\textcolor{tkError}{#1}}
+\newcommand\code[1]{\texttt{\small #1}}
+\newcommand\icon[2][solid]{\faIcon[#1]{#2}}
+\newcommand\eyebrow[1]{{\scriptsize\bfseries\color{tkAccent}\MakeUppercase{#1}}\par\vspace{0.1em}}
+
+% Small pill badge:  \badge{text}  or  \badge[tkSuccess]{text}
+\newcommand\badge[2][tkAccent]{%
+  \tikz[baseline=(b.base)]\node[rounded rectangle, fill=#1!16!tkBg, draw=#1!70!tkBg,
+    line width=0.5pt, text=tkFg, font=\scriptsize\bfseries, inner xsep=4pt, inner ysep=1.5pt] (b) {#2};}
+
+% Circled step number:  \stepnum{2}
+\newcommand\stepnum[2][tkAccent]{%
+  \tikz[baseline=(n.base)]\node[circle, fill=#1, text=tkOnColor, font=\scriptsize\bfseries,
+    inner sep=0pt, minimum size=1.15em] (n) {#2};}
+
+% --- Diagrams & charts --------------------------------------------------------
+%  \diagram{rag}           static, full diagram
+%  \diagram[0.85]{rag}     uniformly scaled (prefer redesign over < 0.8)
+%  \diagram*{rag}          progressive: elements tagged reveal=<n> appear in turn
+\NewDocumentCommand\diagram{s O{1} m}{%
+  \begingroup
+  \IfBooleanT{#1}{\toolkitprogressivetrue}%
+  \vfill\centering
+  \ifdim #2pt=1pt\relax
+    \toolkitinput{diagrams/#3.tex}%
+  \else
+    \scalebox{#2}{\toolkitinput{diagrams/#3.tex}}%
+  \fi
+  \par\vfill\endgroup}
+\NewDocumentCommand\chart{O{1} m}{%
+  \begingroup\vfill\centering
+  \ifdim #1pt=1pt\relax \toolkitinput{charts/#2.tex}%
+  \else \scalebox{#1}{\toolkitinput{charts/#2.tex}}\fi
+  \par\vfill\endgroup}
+
+% --- Citations on slides ------------------------------------------------------
+% \slidesource{Vaswani et al. (2017)}  -> muted line at the bottom-left
+% \slidecite{vaswani2017attention}     -> same, via biblatex
+\newcommand\slidesource[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south west, inner sep=0pt, font=\scriptsize, text=tkMuted,
+          text width=0.82\paperwidth, align=left]
+      at ([xshift=0.55cm, yshift=0.32cm]current page.south west) {\hyphenpenalty=10000\exhyphenpenalty=10000 #1};
+  \end{tikzpicture}}
+\newcommand\slidecite[1]{\slidesource{\faIcon{book-open}~\citeauthor{#1}, \citetitle{#1} (\citeyear{#1})}}
+
+% --- Layout helpers -----------------------------------------------------------
+\newcommand\vfillbreak{\vfill}
+\newcommand\spacer[1][0.6em]{\vspace{#1}}
+% Two-column shorthand:  \twocol[0.48]{left}{right}
+\NewDocumentCommand\twocol{O{0.48} +m +m}{%
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{#1\textwidth}#2\end{column}
+    \begin{column}{\dimexpr\textwidth-#1\textwidth-0.04\textwidth\relax}#3\end{column}
+  \end{columns}}
+
+% --- Placeholders for templates ------------------------------------------------
+% \todo{Insert Table 2 of the paper}  -> visible warning chip; never ship one.
+\newcommand\todobox[1]{{\setlength\fboxsep{2pt}\colorbox{tkWarning!22!tkBg}{\scriptsize\color{tkFg}\faIcon{edit}~\textbf{TODO}~#1}}}
+\newcommand\todo[1]{\ifmmode\text{\todobox{#1}}\else\todobox{#1}\fi}
+% \placeholderfigure[height]{what goes here}
+\newcommand\placeholderfigure[2][4.2cm]{%
+  \begin{tikzpicture}
+    \node[draw=tkBorder, dashed, fill=tkSurface, rounded corners=4pt, minimum width=0.92\linewidth,
+          minimum height=#1, font=\small, text=tkMuted, align=center] {\faIcon[regular]{image}\\[3pt]#2};
+  \end{tikzpicture}}

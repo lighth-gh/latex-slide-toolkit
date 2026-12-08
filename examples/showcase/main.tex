@@ -1,0 +1,439 @@
+% =============================================================================
+%  examples/showcase/main.tex  --  full capability showcase
+%  Build:  .\scripts\build.ps1 examples/showcase
+%  Switch scheme by changing \toolkittheme (or: build.ps1 -Theme dark-research)
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{uit-blue}
+\providecommand\toolkitlang{english}
+\input{\toolkitroot core/preamble.tex}
+
+\title{Visual Explanations for AI Research Talks}
+\subtitle{A showcase of latex-slide-toolkit: Moloch, TikZ and PGFPlots}
+\author{latex-slide-toolkit}
+\institute{Faculty of Computer Science \textperiodcentered{} University of Information Technology, VNU-HCM}
+\date{Showcase deck \textperiodcentered{} theme: \toolkitthemename}
+\titlebadge{Toolkit showcase}
+
+% Thumbnail of a rendered theme (docs/images/theme-<name>.png, made by
+% scripts/export-gallery.py after building the four theme variants)
+\newcommand\themethumb[2]{%
+  \edef\thumbfile{\toolkitroot docs/images/theme-#1.png}%
+  \begin{minipage}[t]{0.235\textwidth}\centering
+    \IfFileExists{\thumbfile}
+      {\setlength\fboxsep{0pt}\fcolorbox{tkBorder}{tkBg}{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{\thumbfile}}}
+      {\fbox{\parbox[c][1.9cm][c]{0.9\linewidth}{\centering\scriptsize #1.png\\not rendered yet}}}
+    \par\vspace{0.3em}{\scriptsize\bfseries #2}\par{\scriptsize\muted{\code{#1}}}
+  \end{minipage}}
+
+\begin{document}
+
+\maketitle
+\outlineframe
+
+% =============================================================================
+\section{Design system}
+% =============================================================================
+
+\begin{frame}{Typography: one hierarchy, three weights of emphasis}
+  \twocol[0.5]{%
+    \eyebrow{Eyebrow label}
+    {\Large\bfseries Slide-level headline\par}
+    \vspace{0.3em}
+    {\normalsize Body text is Fira Sans at 11\,pt: open counters and
+     tall x-height keep it legible on classroom projectors.\par}
+    \vspace{0.6em}
+    {\small\muted{Secondary text is smaller and muted, never lighter than this.}\par}
+    \vspace{0.8em}
+    Inline math $\mathcal{L}(\theta) = -\sum_t \log p_\theta(y_t \mid y_{<t})$
+    and code \code{model.generate(max\_new\_tokens=64)}.
+  }{%
+    \begin{itemize}
+      \item \hl{Accent}: the single phrase the audience must remember
+      \item \term{Term}: a defined concept, used once per definition
+      \item \muted{Muted}: asides, sources, units
+      \item \good{Positive} / \bad{negative} only for real outcomes
+    \end{itemize}
+    \vspace{0.5em}
+    \badge{new}\quad \badge[tkSuccess]{accepted}\quad \badge[tkSecondary]{v2.1}\quad \stepnum{1}\,\stepnum[tkPrimary]{2}
+  }
+\end{frame}
+
+\begin{frame}{Semantic colour system}
+  \centering
+  \begin{tikzpicture}[sw/.style={minimum width=1.55cm, minimum height=0.62cm, rounded corners=3pt, line width=0.6pt}]
+    \foreach \c/\t [count=\i from 0] in {tkPrimary/primary, tkSecondary/secondary, tkAccent/accent, tkMuted/muted,
+        tkSuccess/success, tkWarning/warning, tkError/error}{
+      \node[sw, fill=\c, draw=\c] (a\i) at (\i*1.85,2.2) {};
+      \node[note, below=1pt of a\i, text=tkFg] {\t};}
+    \foreach \c/\t [count=\i from 0] in {tkInput/input, tkOutput/output, tkEncoder/encoder, tkDecoder/decoder,
+        tkAttention/attention, tkEmbedding/embedding, tkData/memory}{
+      \node[sw, fill=\c!16!tkBg, draw=\c] (b\i) at (\i*1.85,0.6) {};
+      \node[note, below=1pt of b\i, text=tkFg] {\t};}
+    \node[trainable, minimum width=2.6cm, font=\scriptsize] at (1.0,-1.0) {\faIcon{fire}~trainable};
+    \node[frozen, minimum width=2.6cm, font=\scriptsize] at (4.0,-1.0) {\faIcon{snowflake}~frozen};
+    \node[sw, fill=tkBaseline, draw=tkBaseline, minimum width=1.2cm] at (7.0,-1.0) {};
+    \node[note, text=tkFg] at (8.2,-1.0) {baseline};
+    \node[sw, fill=tkProposed, draw=tkProposed, minimum width=1.2cm] at (9.6,-1.0) {};
+    \node[note, text=tkFg] at (10.8,-1.0) {proposed};
+    \node[note, anchor=east] at (-0.9,2.2) {structure};
+    \node[note, anchor=east] at (-0.9,0.6) {diagrams};
+    \node[note, anchor=east] at (-0.9,-1.0) {roles};
+  \end{tikzpicture}
+  \vfill
+  {\small\muted{Every diagram and chart uses these names, so switching \code{\textbackslash toolkittheme} recolours the whole deck consistently.}}
+\end{frame}
+
+\begin{frame}{Four interchangeable schemes}
+  \vfill\centering
+  \themethumb{uit-blue}{UIT Academic Blue}\hfill
+  \themethumb{moloch-classic}{Moloch Classic}\hfill
+  \themethumb{ai-purple}{Modern AI Purple}\hfill
+  \themethumb{dark-research}{Dark Research}
+  \vfill
+  \takeaway{One line in the preamble switches the scheme: \code{\textbackslash providecommand\textbackslash toolkittheme\{dark-research\}}}
+\end{frame}
+
+\begin{frame}{Callouts for definitions, intuition and caveats}
+  \twocol{%
+    \begin{definitionbox}[Self-attention]
+      A layer in which every token computes a weighted average of all
+      tokens' value vectors, with weights given by query--key similarity.
+    \end{definitionbox}
+    \begin{problembox}[Problem statement]
+      Long-context models are slow because attention cost grows as $O(n^2)$.
+    \end{problembox}
+  }{%
+    \begin{notebox}[Intuition]
+      Attention is a soft, differentiable dictionary lookup.
+    \end{notebox}
+    \begin{warningbox}[Pitfall]
+      Do not read attention weights as faithful explanations without further evidence.
+    \end{warningbox}
+    \begin{insightbox}[Why it matters]
+      Constant path length between any two tokens eases long-range learning.
+    \end{insightbox}
+  }
+\end{frame}
+
+% =============================================================================
+\section{Mathematics and algorithms}
+% =============================================================================
+
+\begin{frame}{Equations with annotated terms}
+  \vspace{0.8cm}
+  \keyequation{
+    \mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\Bigl(
+      \eqnode{qk}{QK^{\top}} \big/ \eqnode{sc}{\sqrt{d_k}} \Bigr)\,\eqnode{vv}{V}
+  }
+  \eqnote{qk}{below}{tkAttention}{pairwise\\similarity}
+  \eqnote{sc}{above}{tkSecondary}{keeps softmax out of\\saturated regions}
+  \eqnote{vv}{below}{tkOutput}{content that\\is mixed}
+  \vspace{1.2cm}
+  \slidecite{vaswani2017attention}
+\end{frame}
+
+\begin{frame}{Training objective, step by step}
+  \twocol[0.55]{%
+    \begin{align*}
+      \mathcal{L}(\theta) &= -\frac{1}{N}\sum_{i=1}^{N} \sum_{c=1}^{C} y_{ic}\log \hat{y}_{ic}
+        && \text{\muted{\small cross-entropy}}\\[2pt]
+      \hat{y}_i &= \mathrm{softmax}\bigl(f_\theta(x_i)\bigr)
+        && \text{\muted{\small model}}\\[2pt]
+      \theta_{t+1} &= \theta_t - \eqhl{\eta}\,\nabla_\theta \mathcal{L}(\theta_t)
+        && \text{\muted{\small update}}
+    \end{align*}
+  }{%
+    \keypoint{1}{Predict}{Forward pass produces a distribution over $C$ classes.}
+    \keypoint{2}{Score}{Cross-entropy penalises low probability on the true class.}
+    \keypoint{3}{Update}{Step against the gradient with learning rate \hl{$\eta$}.}
+  }
+\end{frame}
+
+\begin{frame}{Pseudocode next to its explanation}
+  \twocol[0.56]{%
+    \begin{algobox}{Mini-batch gradient descent}
+      \begin{algorithmic}[1]
+        \Require data $\mathcal{D}$, model $f_\theta$, rate $\eta$, epochs $E$
+        \For{$e = 1$ \textbf{to} $E$}
+          \State shuffle $\mathcal{D}$
+          \For{each batch $B \subset \mathcal{D}$}
+            \State $\hat{y} \gets f_\theta(x_B)$ \Comment{forward}
+            \State $g \gets \nabla_\theta \mathcal{L}(\hat{y}, y_B)$ \Comment{backward}
+            \State $\theta \gets \theta - \eta\, g$
+          \EndFor
+          \If{validation loss stops improving} \State \textbf{break} \EndIf
+        \EndFor
+        \State \Return $\theta$
+      \end{algorithmic}
+    \end{algobox}
+  }{%
+    \vspace{0.4em}
+    \begin{itemize}
+      \item Lines 4--6 are one \term{optimisation step}
+      \item Line 8 is \hl{early stopping}
+      \item Keep pseudocode $\le 12$ lines per slide
+    \end{itemize}
+  }
+\end{frame}
+
+% =============================================================================
+\section{Neural architectures}
+% =============================================================================
+
+\begin{frame}{Fully connected network}
+  \diagram{neural-network}
+\end{frame}
+
+\begin{frame}{Convolutional network with 3-D feature maps}
+  \vspace{0.3cm}
+  \diagram{cnn}
+  \slidesource{\faIcon{book-open}~Layout in the style of VGG \parencite{simonyan2015vgg}; drawing style inspired by PlotNeuralNet (MIT).}
+\end{frame}
+
+\begin{frame}{Self-attention: queries, keys and values}
+  \diagram*{self-attention}
+  \slidecite{vaswani2017attention}
+\end{frame}
+
+\begin{frame}{The Transformer}
+  \diagram{transformer}
+  \slidecite{vaswani2017attention}
+\end{frame}
+
+\begin{frame}{Encoder--decoder for sequence-to-sequence tasks}
+  \vspace{0.4cm}
+  \diagram{encoder-decoder}
+  \slidecite{sutskever2014seq2seq}
+\end{frame}
+
+\begin{frame}{Embedding space}
+  \diagram{embedding-space}
+  \slidecite{mikolov2013regularities}
+\end{frame}
+
+% =============================================================================
+\section{LLM systems}
+% =============================================================================
+
+\begin{frame}{Retrieval-augmented generation}
+  \diagram*{rag}
+  \slidecite{lewis2020rag}
+\end{frame}
+
+\begin{frame}{Anatomy of an LLM agent}
+  \diagram{ai-agent}
+  \slidesource{\faIcon{book-open}~After \textcite{weng2023agents}; act--observe loop as in ReAct \parencite{yao2023react}.}
+\end{frame}
+
+\begin{frame}{Agent memory}
+  \diagram{agent-memory}
+  \slidecite{sumers2024coala}
+\end{frame}
+
+\begin{frame}{Multi-agent debate}
+  \diagram*{multi-agent}
+  \slidecite{du2024debate}
+\end{frame}
+
+\begin{frame}{LoRA: fine-tune a low-rank update, freeze the rest}
+  \diagram{lora}
+  \slidecite{hu2022lora}
+\end{frame}
+
+\begin{frame}{Contrastive representation learning}
+  \diagram{contrastive-learning}
+  \slidecite{chen2020simclr}
+\end{frame}
+
+% =============================================================================
+\section{Results and evaluation}
+% =============================================================================
+
+\begin{frame}{Model comparison across metrics}
+  \chart{grouped-bar}
+\end{frame}
+
+\begin{frame}{Leaderboard with one highlighted entry}
+  \twocol[0.66]{%
+    \chart{horizontal-bar}
+  }{%
+    \vspace{1.0cm}
+    \bigstat{+2.8}{points over the strongest baseline}
+    \vspace{0.4em}
+    {\scriptsize\muted{Illustrative numbers. Report only deltas you measured, with seeds and variance.}}
+  }
+\end{frame}
+
+\begin{frame}{Ablation study}
+  \chart{ablation}
+\end{frame}
+
+\begin{frame}{Training dynamics}
+  \chart{learning-curve}
+\end{frame}
+
+\begin{frame}{Error analysis}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.5\textwidth}\centering
+      \renewcommand\chartnote{}%
+      \chart{confusion-matrix}
+    \end{column}
+    \begin{column}{0.5\textwidth}\centering
+      \renewcommand\chartnote{}%
+      \chart{roc-curve}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\scriptsize\color{tkMuted}\faIcon{info-circle}~Illustrative data, not experimental results.\par}
+\end{frame}
+
+\begin{frame}{Efficiency and capability profiles}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.52\textwidth}\centering
+      \renewcommand\chartnote{}%
+      \chart{scatter}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      \renewcommand\chartnote{}%
+      \chart{radar}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\scriptsize\color{tkMuted}\faIcon{info-circle}~Illustrative data, not experimental results.\par}
+\end{frame}
+
+\begin{frame}{Academic results table}
+  \begin{resulttable}{l l c c c c}
+    \toprule
+    Method & Backbone & Acc. & F1 & AUC & Params (M) \\
+    \midrule
+    \grouprow{6}{Baselines}
+    Logistic regression & TF--IDF     & 70.2 & 68.4 & 77.9 & -- \\
+    BiLSTM              & GloVe       & 76.5 & 74.9 & 83.1 & 12 \\
+    Fine-tuned encoder  & BERT-base   & 81.2 & \second{79.6} & \second{86.5} & 110 \\
+    \midrule
+    \grouprow{6}{Ours}
+    \proposedrow
+    Proposed            & BERT-base   & \best{84.9} & \best{83.1}\gain{+3.5} & \best{89.8} & 112 \\
+    \quad w/o retrieval & BERT-base   & \second{82.0} & 79.2\loss{-0.4} & 86.0 & 110 \\
+    \bottomrule
+  \end{resulttable}
+  \tablenote{\faIcon{info-circle}~Illustrative numbers. \best{Bold}: best, \second{underlined}: second best; deltas vs.\ the strongest baseline.}
+\end{frame}
+
+% =============================================================================
+\section{Storytelling tools}
+% =============================================================================
+
+\begin{frame}{Progressive overlays: reveal, then highlight}
+  \diagram*{training-pipeline}
+  \only<4>{\slidesource{\faIcon{hand-point-right}~Use \code{\textbackslash diagram*\{name\}}; elements tagged \code{reveal=n} appear on slide $n$.}}
+\end{frame}
+
+\begin{frame}{Highlight one component while you talk}
+  \begin{center}
+  \begin{tikzpicture}[stage/.style={minimum width=2.25cm, minimum height=1.0cm, font=\scriptsize}]
+    \node[input, stage, highlight on=<1>] (a) at (0,0) {Tokenise};
+    \node[embedding, stage, highlight on=<2>] (b) at (3,0) {Embed};
+    \node[encoder, stage, highlight on=<3>] (c) at (6,0) {Encode};
+    \node[output, stage, highlight on=<4>] (d) at (9,0) {Classify};
+    \foreach \x/\y in {a/b, b/c, c/d} \draw[flow] (\x) -- (\y);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item<1-| alert@1> Split raw text into sub-word tokens
+    \item<2-| alert@2> Map each token id to a dense vector
+    \item<3-| alert@3> Contextualise vectors with self-attention
+    \item<4-| alert@4> Pool and predict a label
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Side-by-side comparison}
+  \compare{Fine-tuning all weights}{%
+    \begin{checklist}
+      \yes{Highest ceiling on in-domain data}
+      \no{One full model copy per task}
+      \no{Optimiser state for every parameter}
+    \end{checklist}
+  }{LoRA adapters}{%
+    \begin{checklist}
+      \yes{Small, swappable task adapters}
+      \yes{Frozen backbone, lower memory}
+      \maybe{Rank $r$ is a new hyper-parameter}
+    \end{checklist}
+  }
+  \vfill
+  \slidecite{hu2022lora}
+\end{frame}
+
+\begin{frame}{Tiếng Việt: hiển thị đầy đủ dấu}
+  \twocol{%
+    \eyebrow{Kiểm tra phông chữ}
+    {\large\bfseries Mô hình ngôn ngữ lớn và truy xuất tăng cường\par}
+    \vspace{0.5em}
+    Học sâu, xử lý ngôn ngữ tự nhiên, thị giác máy tính, tác tử AI.\par
+    \vspace{0.4em}
+    {\small\muted{Ắ Ằ Ẳ Ẵ Ặ ấ ầ ẩ ẫ ậ ế ề ể ễ ệ ố ồ ổ ỗ ộ ớ ờ ở ỡ ợ ứ ừ ử ữ ự ỳ ỷ ỹ ỵ đ Đ}\par}
+  }{%
+    \begin{definitionbox}[Định nghĩa]
+      \term{Cơ chế chú ý} cho phép mỗi token tổng hợp thông tin từ mọi token khác
+      theo trọng số $\alpha_{ij} = \mathrm{softmax}_j(q_i^{\top} k_j / \sqrt{d})$.
+    \end{definitionbox}
+    \textvi{Mỗi slide một ý chính.} \texten{One idea per slide.}
+  }
+\end{frame}
+
+% =============================================================================
+\section{Wrap-up}
+% =============================================================================
+
+\begin{frame}{Key findings}
+  \twocol[0.58]{%
+    \keypoint{1}{Visual first}{Diagrams carry the argument; text labels them.}
+    \keypoint{2}{Semantic colour}{Baseline grey, proposed accent, everywhere.}
+    \keypoint{3}{Honest data}{Charts say ``illustrative'' until real results replace them.}
+  }{%
+    \vspace{0.6em}
+    \takeaway{If a slide needs more than two sentences, it needs a figure.}
+  }
+\end{frame}
+
+\begin{frame}{Limitations and future work}
+  \twocol{%
+    {\small\bfseries\color{tkWarning}Limitations\par}\vspace{0.2em}
+    \begin{limitations}
+      \item Diagrams are templates: labels and shapes need editing per paper
+      \item Fira fonts must be available (bundled with TeX Live / Overleaf)
+      \item Overlays inside \code{\textbackslash scalebox} need care
+    \end{limitations}
+  }{%
+    {\small\bfseries\color{tkSecondary}Future work\par}\vspace{0.2em}
+    \begin{futurework}
+      \item Poster (\code{beamerposter}) variant of the design system
+      \item Diffusion-model and graph-neural-network diagrams
+      \item Automatic overflow linting in CI
+    \end{futurework}
+  }
+\end{frame}
+
+\begin{frame}{Conclusions}
+  \begin{enumerate}
+    \item \textbf{Moloch} provides a clean, minimal layout; the toolkit adds a semantic palette.
+    \item \textbf{16 TikZ diagrams} and \textbf{8 PGFPlots charts} are reusable via \code{\textbackslash diagram} and \code{\textbackslash chart}.
+    \item Decks compile with \textbf{XeLaTeX or LuaLaTeX} on Windows, Linux, macOS and Overleaf.
+  \end{enumerate}
+  \vspace{0.6em}
+  \takeaway{Start from a template: \code{.\textbackslash scripts\textbackslash new-presentation.ps1 -Name my-talk -Template paper-review}}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \nocite{larsson2026moloch,tantau2023tikz,feuersaenger2021pgfplots}
+  \printbibliography[heading=none]
+\end{frame}
+
+\qaframe[\faIcon{github}~~latex-slide-toolkit]
+
+\end{document}

@@ -1,0 +1,56 @@
+% =============================================================================
+%  components/section-page.tex  --  outline + section dividers
+%
+%  \outlineframe            table of contents frame (numbered, two columns if many)
+%  \outlineframe[current]   highlights the current section (use after \section)
+%  Section divider slides are produced automatically by \section{...}
+%  (Moloch "sectionpage=progressbar", restyled below with a numbered eyebrow).
+% =============================================================================
+
+\setbeamertemplate{section in toc}{%
+  \leavevmode
+  \makebox[1.6em][l]{\color{tkAccent}\bfseries\inserttocsectionnumber}%
+  {\color{tkFg}\inserttocsection}\par\vspace{0.35em}}
+\setbeamertemplate{section in toc shaded}[default][35]
+
+\NewDocumentCommand\outlineframe{o}{%
+  \IfNoValueTF{#1}{%
+    \begin{frame}{\toolkitoutlinename}
+      \vfill
+      \begin{columns}[onlytextwidth]\begin{column}{0.82\textwidth}
+        \tableofcontents[hideallsubsections]
+      \end{column}\end{columns}
+      \vfill
+    \end{frame}}{%
+    \begin{frame}{\toolkitoutlinename}
+      \vfill
+      \begin{columns}[onlytextwidth]\begin{column}{0.82\textwidth}
+        \tableofcontents[currentsection, hideallsubsections]
+      \end{column}\end{columns}
+      \vfill
+    \end{frame}}}
+\newcommand\toolkitoutlinename{Outline}
+\ifdefstring{\toolkitlang}{vietnamese}{\renewcommand\toolkitoutlinename{Nội dung}}{}
+
+% Divider: eyebrow "Part 02", large title, thin progress line
+\newcommand\toolkitpartname{Part}
+\ifdefstring{\toolkitlang}{vietnamese}{\renewcommand\toolkitpartname{Phần}}{}
+\setbeamertemplate{section page}{%
+  \begin{minipage}{0.82\textwidth}
+    \raggedright
+    {\footnotesize\bfseries\color{tkAccent}\MakeUppercase{\toolkitpartname}~%
+      \ifnum\insertsectionnumber<10 0\fi\insertsectionnumber\par}
+    \vspace{0.5em}
+    {\usebeamerfont{section title}\usebeamercolor[fg]{section title}\insertsectionhead\par}
+    \vspace{0.9em}
+    \begin{tikzpicture}
+      \fill[tkBorder] (0,0) rectangle (\linewidth,1.2pt);
+      \pgfmathsetmacro\toolkitprog{max(0.02, min(1, \insertframenumber/\inserttotalframenumber))}
+      \fill[tkAccent] (0,0) rectangle (\toolkitprog\linewidth,1.2pt);
+    \end{tikzpicture}
+  \end{minipage}}
+\AtBeginSection{%
+  \ifbibliography\else
+    \begin{frame}[plain, noframenumbering]\vfill\usebeamertemplate{section page}\vfill\end{frame}
+  \fi}
+\newif\ifbibliography

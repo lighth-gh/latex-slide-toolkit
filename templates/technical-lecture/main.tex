@@ -1,0 +1,109 @@
+% =============================================================================
+%  Template: technical lecture / tutorial, ~14 slides, 20-30 min
+%  .\scripts\new-presentation.ps1 -Name attention-101 -Template technical-lecture
+%  Pattern per concept: intuition -> definition -> math -> diagram -> example.
+% =============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\providecommand\toolkitroot{../../}
+\providecommand\toolkittheme{ai-purple}
+\providecommand\toolkitlang{english}
+\input{\toolkitroot core/preamble.tex}
+\addbibresource{references.bib}
+
+\title{Lecture Topic}
+\subtitle{Subtitle or course week}
+\author{Lecturer / TA Name}
+\institute{University of Information Technology, VNU-HCM}
+\date{\today}
+\titlebadge{Lecture}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{Learning objectives}
+  By the end of this session you can:
+  \vspace{0.4em}
+  \keypoint{1}{Explain}{\todo{concept} in your own words}
+  \keypoint{2}{Derive}{\todo{equation} from first principles}
+  \keypoint{3}{Implement}{\todo{algorithm} in a few lines of code}
+\end{frame}
+
+\outlineframe
+
+\section{Intuition}
+
+\begin{frame}{Start with a picture}
+  \diagram*{self-attention}
+  \slidecite{vaswani2017attention}
+\end{frame}
+
+\begin{frame}{Analogy}
+  \begin{notebox}[Intuition]
+    \todo{Everyday analogy for the concept}
+  \end{notebox}
+  \begin{warningbox}[Where the analogy breaks]
+    \todo{Limit of the analogy}
+  \end{warningbox}
+\end{frame}
+
+\section{Formalism}
+
+\begin{frame}{Definition}
+  \begin{definitionbox}[\todo{Concept}]
+    \todo{Precise definition with notation}
+  \end{definitionbox}
+\end{frame}
+
+\begin{frame}{The math}
+  \keyequation[\todo{read the equation aloud}]{ \todo{equation} }
+\end{frame}
+
+\begin{frame}{Algorithm}
+  \begin{algobox}{\todo{Name}}
+    \begin{algorithmic}[1]
+      \Require \todo{inputs}
+      \State \todo{step}
+      \State \Return \todo{output}
+    \end{algorithmic}
+  \end{algobox}
+\end{frame}
+
+\section{Practice}
+
+\begin{frame}{Worked example}
+  \twocol{%
+    \todo{Small numeric example, step by step}
+  }{%
+    \placeholderfigure[3.8cm]{Visual of the example}
+  }
+\end{frame}
+
+\begin{frame}{Common pitfalls}
+  \begin{limitations}
+    \item \todo{pitfall}
+    \item \todo{pitfall}
+  \end{limitations}
+\end{frame}
+
+\begin{frame}{Summary}
+  \takeaway{\todo{one-sentence summary}}
+  \begin{itemize}
+    \item \todo{point}
+    \item \todo{point}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercises}
+  \begin{enumerate}
+    \item \todo{conceptual question}
+    \item \todo{derivation}
+    \item \todo{coding task}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+\qaframe
+\end{document}
